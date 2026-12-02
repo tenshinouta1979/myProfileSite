@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
 import { Architecture, BackLink } from '@/components/detail';
-import { projectIcons } from '@/components/bento/cards';
+import { DemoLink, projectIcons } from '@/components/bento/cards';
 import { projects } from '@/data/projects';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -36,6 +36,7 @@ export default async function ProjectPage({ params }: Props) {
           <h1>{project.title}</h1>
           <p className="detail-description">{project.description}</p>
           <ul className="badges">{project.stack.map((tech) => <li key={tech}>{tech}</li>)}</ul>
+          {project.demoHref && <DemoLink href={project.demoHref} />}
         </header>
         <section className="bento-card detail-panel">
           <p className="eyebrow accent">01 / System design</p>

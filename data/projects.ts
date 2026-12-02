@@ -3,7 +3,7 @@ export type Project = {
   title: string;
   category: string;
   theme: 'green' | 'blue' | 'amber';
-  icon: 'workflow' | 'chart' | 'founder';
+  icon: 'workflow' | 'chart' | 'founder' | 'gamepad';
   description: string;
   stack: string[];
   context: string;
@@ -11,6 +11,7 @@ export type Project = {
   takeaways: string[];
   architecture: { nodes: [string, string, string]; description: string };
   links: { label: string; href: string }[];
+  demoHref?: string;
 };
 
 export const projects: Project[] = [
@@ -64,5 +65,23 @@ export const projects: Project[] = [
       description: 'Conceptual diagram: an institution submits a credential check and receives a verification result from DegreeCenter.',
     },
     links: [],
+  },
+  {
+    slug: 'pokermind-pro',
+    title: 'PokerMind Pro',
+    category: 'Interactive Showcase',
+    theme: 'green',
+    icon: 'gamepad',
+    description: 'An interactive Hold’em trainer that classifies starting hands and gives beginners plain-language feedback on each decision. It also includes a Blackjack card-counting trainer.',
+    stack: ['Dart', 'Flutter', 'Web / Android / iOS'],
+    context: 'Help new players build judgment through practice, without making them learn range charts or poker terminology before playing a hand.',
+    approach: 'A pure Dart game engine handles game state and rules separately from the Flutter interface. In Hold’em, a rules-based coach classifies all 169 starting-hand types and uses the current betting context to explain a recommended play. Feedback stays visible as the hand continues.',
+    takeaways: ['Keep game rules and coaching logic testable outside the UI.', 'Start feedback with the player’s actual cards, not abstract range theory.', 'Keep coaching separate from live table status so players can read it at their own pace.'],
+    architecture: {
+      nodes: ['Player decision', 'Dart game engine', 'Flutter table'],
+      description: 'The Dart engine evaluates each decision against game state. Flutter presents the result and the coaching feedback without interrupting play.',
+    },
+    links: [{ label: 'GitHub repository', href: 'https://github.com/tenshinouta1979/PlayPokerLikeAPro' }],
+    demoHref: '/games/pokermindpro/',
   },
 ];
