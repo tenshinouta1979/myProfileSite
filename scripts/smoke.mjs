@@ -8,9 +8,17 @@ const output = 'screenshots-local';
 const routes = [
   ['home', '/', 'Ryan Lee'],
   ['project', '/projects/event-driven-ai-rag', 'Event-Driven AI & RAG Automation Pipeline'],
+  ['showcase', '/projects/pokermind-pro', 'PokerMind Pro'],
   ['note', '/notes/zero-trust-cross-domain-sso', 'Designing Zero-Trust Cross-Domain SSO for Public Sector Platforms'],
 ];
 if (screenshots) await mkdir(output, { recursive: true });
+
+async function checkDemo(container) {
+  const demo = container.getByRole('link', { name: 'Launch Demo (opens in a new tab)', exact: true });
+  assert.equal(await demo.getAttribute('href'), '/games/pokermindpro/');
+  assert.equal(await demo.getAttribute('target'), '_blank');
+  assert.equal(await demo.getAttribute('rel'), 'noopener noreferrer');
+}
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--no-sandbox'] });
 try {
@@ -31,8 +39,16 @@ try {
         await page.getByRole('heading', { name: 'Speaking & Mentoring', exact: true }).waitFor();
         assert.equal(await page.getByRole('link', { name: 'Email Ryan' }).getAttribute('href'), 'mailto:ryan_lee@live.com');
         assert.match(await page.getByRole('link', { name: 'Ryan Lee Space (Notion)' }).getAttribute('href'), /^https:\/\/[^/]+\.notion\.site\//);
+        const showcase = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'PokerMind Pro', exact: true }) });
+        await showcase.getByText('Live playable', { exact: true }).waitFor();
+        assert.equal(await showcase.getByRole('link', { name: 'PokerMind Pro', exact: true }).getAttribute('href'), '/projects/pokermind-pro');
+        await checkDemo(showcase);
       } else if (name === 'project') {
         await page.getByRole('img', { name: 'System architecture flow' }).waitFor();
+      } else if (name === 'showcase') {
+        await page.getByRole('img', { name: 'System architecture flow' }).waitFor();
+        assert.equal(await page.getByRole('link', { name: 'GitHub repository' }).getAttribute('href'), 'https://github.com/tenshinouta1979/PlayPokerLikeAPro');
+        await checkDemo(page);
       } else {
         await page.getByRole('heading', { name: 'Write the identity contract first' }).waitFor();
       }

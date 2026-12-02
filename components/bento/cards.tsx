@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import { ArrowDownRight, ArrowRight, ArrowUpRight, BookOpen, BriefcaseBusiness, ChevronDown, GraduationCap, Layers3, MapPin, Medal, Mic, Network, Radio, TrendingUp, Trophy, Workflow } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, BookOpen, BriefcaseBusiness, ChevronDown, Gamepad2, GraduationCap, Layers3, MapPin, Medal, Mic, Network, Radio, TrendingUp, Trophy, Workflow } from 'lucide-react';
 import { availability, earlierRoles, experience, profile, speaking, stack } from '@/data/resume';
 import type { Project } from '@/data/projects';
 import { formatNoteDate, getNotes } from '@/lib/notes';
 
-export const projectIcons = { workflow: Workflow, chart: TrendingUp, founder: Trophy };
+export const projectIcons = { workflow: Workflow, chart: TrendingUp, founder: Trophy, gamepad: Gamepad2 };
 
 function Badges({ values }: { values: string[] }) {
   return <ul className="badges">{values.map((value) => <li key={value}>{value}</li>)}</ul>;
@@ -49,16 +49,37 @@ export function Overview() {
   );
 }
 
+export function DemoLink({ href }: { href: string }) {
+  return (
+    <a className="demo-link" href={href} target="_blank" rel="noopener noreferrer">
+      Launch Demo <ArrowUpRight size={15} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  );
+}
+
 export function ProjectCard({ project }: { project: Project }) {
   const Icon = projectIcons[project.icon];
-  return (
-    <Link href={`/projects/${project.slug}`} className={`bento-card project-card span-2 tone-${project.theme}`}>
-      <div className="card-topline"><span className="tile-icon"><Icon size={20} aria-hidden="true" /></span><ArrowUpRight className="out-arrow" size={20} aria-hidden="true" /></div>
+  const href = `/projects/${project.slug}`;
+  const className = `bento-card project-card span-2 tone-${project.theme}`;
+  const content = (
+    <>
+      <div className="card-topline">
+        <span className="tile-icon"><Icon size={20} aria-hidden="true" /></span>
+        {project.demoHref ? <span className="live-badge">Live playable</span> : <ArrowUpRight className="out-arrow" size={20} aria-hidden="true" />}
+      </div>
       <p className="eyebrow tone">{project.category}</p>
-      <h3>{project.title}</h3>
+      <h3>{project.demoHref ? <Link href={href}>{project.title}</Link> : project.title}</h3>
       <p className="section-copy">{project.description}</p>
       <Badges values={project.stack} />
-    </Link>
+    </>
+  );
+  return project.demoHref ? (
+    <article className={className}>
+      {content}
+      <DemoLink href={project.demoHref} />
+    </article>
+  ) : (
+    <Link href={href} className={className}>{content}</Link>
   );
 }
 
