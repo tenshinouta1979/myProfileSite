@@ -84,6 +84,17 @@ try {
   await page.getByText('TypeScript', { exact: true }).waitFor();
   console.log('PASS GitHub available: calendar and language badge render');
   await page.close();
+
+  // The hosted PokerMind Pro build must be served from its subpath with the
+  // matching base href, or its scripts and assets resolve to the site root.
+  const game = await browser.newContext({ baseURL });
+  const response = await game.request.get('/games/pokermindpro/');
+  assert.equal(response.status(), 200, '/games/pokermindpro/');
+  assert.ok((await response.text()).includes('<base href="/games/pokermindpro/">'), '/games/pokermindpro/ base href');
+  const bootstrap = await game.request.get('/games/pokermindpro/flutter_bootstrap.js');
+  assert.equal(bootstrap.status(), 200, '/games/pokermindpro/flutter_bootstrap.js');
+  console.log('PASS PokerMind Pro: /games/pokermindpro/ is served with its base href');
+  await game.close();
 } finally {
   await browser.close();
 }
