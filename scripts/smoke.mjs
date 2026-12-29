@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
-import { projects } from '../data/projects.ts';
-import { parseUpdates } from '../lib/updates.ts';
+import { projects, statusLabels } from '../data/projects.ts';
+import { firstSentence, latestDate, parseUpdates } from '../lib/updates.ts';
 
 const baseURL = process.env.BASE_URL || 'http://localhost:3000';
 const screenshots = process.env.CAPTURE_SCREENSHOTS === '1';
@@ -14,12 +14,21 @@ const routes = [
   ['showcase', '/projects/pokermind-pro', 'PokerMind Pro'],
   ['note', '/notes/zero-trust-cross-domain-sso', 'Designing Zero-Trust Cross-Domain SSO for Public Sector Platforms'],
 ];
+for (const { slug, title } of projects) {
+  if (!routes.some(([, path]) => path === `/projects/${slug}`)) routes.push([`project-${slug}`, `/projects/${slug}`, title]);
+}
 if (screenshots) await mkdir(output, { recursive: true });
 
-const source = await readFile('content/updates.md', 'utf8');
-const updates = parseUpdates(source);
-const documented = [...source.split('-->')[0].matchAll(/^- (\S+)/gm)].map((match) => match[1]);
-assert.deepEqual(documented, projects.map(({ slug }) => slug), 'content/updates.md lists every valid slug');
+const updates = parseUpdates(await readFile('content/updates.md', 'utf8'));
+
+// Unregistered projects must keep their descriptive names.
+for (const [slug, title] of [
+  ['companyhq', 'CompanyHQ'],
+  ['trading-strategy-sns', 'Trading Strategy SNS'],
+  ['tradebot', 'Tradebot'],
+  ['crowd-adjudication', 'Crowd Adjudication'],
+  ['senior-expert-network', 'Senior Expert Network'],
+]) assert.equal(projects.find((project) => project.slug === slug)?.title, title, `${slug} public name`);
 
 const icon = 'games/pokermindpro/icons/Icon-512.png';
 assert.deepEqual(
@@ -40,13 +49,24 @@ for (const [entry, reason] of [
 ]) assert.throws(() => parseUpdates(entry), reason);
 console.log('PASS updates parser: valid entries, alias, ordering and rejected entries');
 
+assert.equal(latestDate('2026-01-02', '2026-01-03'), '2026-01-03', 'newer commit wins');
+assert.equal(latestDate('2026-01-04', '2026-01-03'), '2026-01-04', 'newer entry wins');
+assert.equal(latestDate('2026-01-02', null), '2026-01-02', 'the entry is used when GitHub is unavailable');
+assert.equal(latestDate(undefined, null), undefined, 'no date');
+assert.equal(firstSentence('Version 1.5 is out. More soon.'), 'Version 1.5 is out.');
+console.log('PASS updated date and first sentence');
+
 const formatDate = (date) => new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(date));
 
-// The date is omitted when GitHub was unreachable at build time.
-async function checkLastCommit(container) {
-  const commit = container.locator('.last-commit');
-  if (await commit.count()) assert.match(await commit.textContent(), /^Last commit [A-Z][a-z]{2} \d{1,2}, \d{4}$/);
-  else console.log('NOTE last commit date is absent: GitHub was unavailable at build time');
+// With a repository, the last commit seen at build time may be newer than the newest entry.
+async function checkUpdated(container, { slug, repo }) {
+  const entry = updates.find((update) => update.slug === slug)?.date;
+  const label = container.locator('.updated');
+  if (!await label.count()) return assert.equal(entry, undefined, `${slug} updated date is missing`);
+  const date = await label.locator('time').getAttribute('datetime');
+  assert.equal(await label.textContent(), `Updated ${formatDate(date)}`, `${slug} updated label`);
+  if (repo) assert.ok(!entry || date >= entry, `${slug} updated date is not older than its newest entry`);
+  else assert.equal(date, entry, `${slug} updated date`);
 }
 
 async function checkDemo(container) {
@@ -104,18 +124,22 @@ try {
         await showcase.getByText('In progress · Playable demo', { exact: true }).waitFor();
         assert.equal(await showcase.getByRole('link', { name: 'PokerMind Pro', exact: true }).getAttribute('href'), '/projects/pokermind-pro');
         await checkDemo(showcase);
-        await checkLastCommit(showcase);
-        // Unregistered projects are listed under descriptive names only.
-        assert.deepEqual(await page.locator('.project-card h4').allTextContents(),
-          ['PokerMind Pro', 'CompanyHQ', 'Trading Strategy SNS', 'Tradebot', 'Crowd Adjudication', 'Senior Expert Network', 'RAG Pipeline', 'DegreeCenter'], 'project names');
-        for (const { slug, title, badge } of projects) {
+        assert.equal(await page.locator('.project-card').count(), projects.length, 'one card per project');
+        const accents = new Map();
+        for (const project of projects) {
+          const { slug, title, badge, status } = project;
           const card = page.getByRole('article').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
-          const newest = updates.find((update) => update.slug === slug);
           assert.equal(await card.locator('.status-badge').textContent(), badge, `${slug} badge`);
-          assert.deepEqual(await card.locator('.updated').allTextContents(), newest ? [`Updated ${formatDate(newest.date)}`] : [], `${slug} updated date`);
+          assert.equal(await card.getByRole('link', { name: title, exact: true }).getAttribute('href'), `/projects/${slug}`, `${slug} page link`);
+          await checkUpdated(card, project);
+          accents.set(status, await card.evaluate((el) => getComputedStyle(el).borderTopColor));
         }
-        await page.locator('#projects').getByRole('heading', { name: 'Latest updates', exact: true }).waitFor();
-        assert.deepEqual(await page.locator('#projects .update-body').allTextContents(), updates.slice(0, 3).map(({ body }) => body), 'latest updates');
+        assert.equal(new Set(accents.values()).size, accents.size, 'each status has its own color');
+        assert.deepEqual(await page.locator('.status-legend li').allTextContents(), Object.values(statusLabels), 'status color key');
+        const feed = page.locator('#projects .activity');
+        await feed.getByRole('heading', { name: 'Recent activity', exact: true }).waitFor();
+        assert.deepEqual(await feed.locator('li').evaluateAll((rows) => rows.map((row) => [...row.children].map((cell) => cell.textContent))),
+          updates.slice(0, 5).map(({ date, slug, body }) => [formatDate(date), projects.find((project) => project.slug === slug).title, firstSentence(body)]), 'recent activity');
       } else if (name === 'experience') {
         const resume = page.getByRole('link', { name: 'Resume PDF' });
         assert.equal(await resume.getAttribute('download'), '');
@@ -131,12 +155,18 @@ try {
         await page.getByRole('img', { name: 'System architecture flow' }).waitFor();
         assert.equal(await page.getByRole('link', { name: 'GitHub repository' }).getAttribute('href'), 'https://github.com/tenshinouta1979/PlayPokerLikeAPro');
         await checkDemo(page);
-        await checkLastCommit(page);
-        await page.getByRole('heading', { name: 'Updates', exact: true }).waitFor();
-        assert.deepEqual(await page.locator('.update-body').allTextContents(),
-          updates.filter(({ slug }) => slug === 'pokermind-pro').map(({ body }) => body), 'project update timeline');
-      } else {
+      } else if (name === 'note') {
         await page.getByRole('heading', { name: 'Write the identity contract first' }).waitFor();
+      }
+      const project = projects.find(({ slug }) => path === `/projects/${slug}`);
+      if (project) {
+        assert.equal(await page.locator('.detail-hero .lead').textContent(), project.description ?? project.summary, `${path} description`);
+        assert.equal(await page.locator('.status-badge').textContent(), project.badge, `${path} status`);
+        await checkUpdated(page, project);
+        await page.getByRole('heading', { name: 'Updates', exact: true }).waitFor();
+        const timeline = updates.filter(({ slug }) => slug === project.slug).map(({ body }) => body);
+        assert.deepEqual(await page.locator('.update-body').allTextContents(), timeline, `${path} update timeline`);
+        assert.equal(await page.getByText('No updates posted yet.', { exact: true }).count(), timeline.length ? 0 : 1, `${path} empty timeline`);
       }
       assert.equal(await page.getByText('Solution Architect').count(), 0, `old title is gone from ${path}`);
       const dimensions = await page.evaluate(() => ({ content: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }));

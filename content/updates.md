@@ -8,15 +8,8 @@ What changed, in 1-2 sentences.
 image: /updates/example.png
 link: https://example.com
 
-Valid slugs:
-- pokermind-pro
-- companyhq
-- trading-strategy-sns
-- tradebot
-- crowd-adjudication
-- senior-expert-network
-- event-driven-ai-rag (or: rag)
-- degreecenter
+The home page shows only the first sentence, for the five newest entries.
+Valid slugs are the slug values in data/projects.ts (rag also works for event-driven-ai-rag).
 -->
 
 ## 2026-12-29 | pokermind-pro

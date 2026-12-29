@@ -56,11 +56,11 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
 .band h2 + .group-heading { margin-top: 0; }
 .active-projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .other-projects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.project-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
-.project-cover { display: grid; place-items: center; min-height: 144px; padding: 24px; background: #eff6ff; border-bottom: 1px solid var(--border); color: var(--accent); }
+.project-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--border); border-top: 4px solid var(--status-accent); border-radius: 12px; background: var(--bg); }
+.project-cover { display: grid; place-items: center; min-height: 144px; padding: 24px; background: var(--status-bg); border-bottom: 1px solid var(--border); color: var(--status-text); }
 .project-cover img { border-radius: 24px; }
 .project-body { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px; }
-.project-body p { color: var(--muted); }
+.project-body p:not(.updated) { color: var(--muted); }
 .project-body h4 a { text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 4px; }
 .project-body h4 a:hover { color: var(--accent); text-decoration-color: currentColor; }
 .project-body .button { margin-top: 8px; }
@@ -69,19 +69,32 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
 .active-projects .project-card:first-child .project-body { justify-content: center; padding: 32px; }
 .other-projects .project-cover { min-height: 0; padding: 16px 24px; justify-items: start; }
 
-/* Text on background is at least 4.5:1 for every badge. */
-.status-badge { display: inline-block; padding: 4px 8px; border-radius: 6px; font-size: 14px; line-height: 1.5; font-weight: 600; }
-.status-in-progress { background: #dbeafe; color: #1e40af; }
-.status-paused { background: #fef3c7; color: #92400e; }
-.status-concept, .status-past { background: #e5e7eb; color: #374151; }
+/* Status colors, shared by cards, badges, the color key and the activity feed.
+   Text on background is at least 4.5:1 for every status. */
+.status-released { --status-bg: #dcfce7; --status-text: #166534; --status-accent: #16a34a; }
+.status-in-progress { --status-bg: #dbeafe; --status-text: #1e40af; --status-accent: #2563eb; }
+.status-paused { --status-bg: #fef3c7; --status-text: #92400e; --status-accent: #d97706; }
+.status-concept { --status-bg: #ede9fe; --status-text: #5b21b6; --status-accent: #7c3aed; }
+.status-badge { display: inline-block; padding: 4px 8px; border-radius: 6px; background: var(--status-bg); color: var(--status-text); font-size: 14px; line-height: 1.5; font-weight: 600; }
+.status-legend { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-block: 32px 24px; color: var(--muted); font-size: 14px; }
+.status-legend li { display: flex; align-items: center; gap: 8px; }
+.status-legend li::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--status-accent); }
+.status-legend + .group-heading { margin-top: 0; }
 
-/* The updated date is the trust signal, so it stands out more than the commit date. */
-.project-dates { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: 14px; line-height: 1.5; }
-.project-dates .updated { color: var(--text); font-weight: 600; }
+/* Recent activity: one compact panel, one row per update. */
+.activity { padding: 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+.activity h3 { margin-bottom: 8px; }
+.activity li { display: grid; grid-template-columns: 112px 200px minmax(0, 1fr); gap: 4px 24px; align-items: baseline; max-width: none; padding-block: 8px; font-size: 16px; }
+.activity li + li { border-top: 1px solid var(--border); }
+.activity li:last-child { padding-bottom: 0; }
+.activity time { color: var(--muted); font-size: 14px; }
+.activity a { color: var(--status-text); font-weight: 600; }
+.activity a:hover { text-decoration: underline; }
+
+.updated { font-size: 14px; line-height: 1.5; font-weight: 600; }
 .update-list { border-left: 2px solid var(--border); }
 .update-list > li { max-width: none; padding: 0 0 24px 24px; }
 .update-list > li:last-child { padding-bottom: 0; }
-.update-list .meta a { color: var(--accent); font-weight: 600; }
 .update-list .update-body { margin-top: 0; }
 .update-list img { width: auto; max-width: 100%; height: auto; max-height: 360px; margin-block: 8px; border: 1px solid var(--border); border-radius: 8px; }
 
@@ -182,6 +195,8 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
   .active-projects .project-card:first-child { flex-direction: column; }
   .active-projects .project-card:first-child .project-cover { flex: none; border-right: 0; border-bottom: 1px solid var(--border); }
   .active-projects .project-card:first-child .project-body { padding: 24px; }
+  .activity li { grid-template-columns: auto minmax(0, 1fr); gap: 0 16px; }
+  .activity li p { grid-column: 1 / -1; }
   .timeline > li, .stack div { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .architecture .flow-horizontal { display: none; }
   .architecture .flow-vertical { display: block; }
@@ -206,6 +221,7 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
   .site-nav .nav-button { min-height: 36px; padding-inline: 6px; }
   .game-art { height: 104px; }
   .game-name { padding: 12px; }
+  .activity { padding: 16px; }
   .band { padding-block: 56px; }
   .detail-shell, .experience-page { padding-block: 24px 56px; }
   .detail-body h2 { font-size: 24px; }

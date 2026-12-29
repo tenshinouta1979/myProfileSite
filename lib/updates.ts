@@ -41,7 +41,7 @@ export function parseUpdates(source: string): Update[] {
     const [date, name] = parts;
     if (!isDate(date)) fail(`invalid date: ${date}`);
     const slug = Object.hasOwn(aliases, name) ? aliases[name] : name;
-    if (!projects.some((project) => project.slug === slug)) fail(`unknown project slug: ${name}`);
+    if (!projects.some((project) => project.slug === slug)) fail(`unknown project slug: ${name} (valid: ${projects.map((project) => project.slug).join(', ')})`);
 
     const update: Update = { date, slug, body: '' };
     const body: string[] = [];
@@ -62,6 +62,16 @@ export function parseUpdates(source: string): Update[] {
     if (!update.body) fail('entry has no text');
     return update;
   }).sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** Newest of the given YYYY-MM-DD dates, ignoring missing ones. */
+export function latestDate(...dates: (string | null | undefined)[]) {
+  return dates.filter((date) => date != null).sort().at(-1);
+}
+
+export function firstSentence(text: string) {
+  const [first] = new Intl.Segmenter('en', { granularity: 'sentence' }).segment(text);
+  return first.segment.trim();
 }
 
 export async function getUpdates() {

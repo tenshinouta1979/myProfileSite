@@ -1,6 +1,5 @@
 export type CaseStudy = {
   category: string;
-  description: string;
   stack: string[];
   context: string;
   approach: string;
@@ -10,17 +9,26 @@ export type CaseStudy = {
   links: { label: string; href: string }[];
 };
 
+// Sets the card and badge color, and the order of the color key on the home page.
+export const statusLabels = {
+  released: 'Released / past',
+  'in-progress': 'In progress',
+  paused: 'Paused',
+  concept: 'Concept',
+} as const;
+
+// Every entry gets a card on the home page and a page at /projects/<slug>.
 export type Project = {
   slug: string;
   title: string;
-  status: 'in-progress' | 'paused' | 'concept' | 'past'; // in-progress is listed under Active
+  status: keyof typeof statusLabels; // in-progress is listed under Active
   badge: string;
   icon: 'workflow' | 'chart' | 'founder' | 'gamepad' | 'company' | 'share' | 'vote' | 'people';
   summary: string;
+  description?: string; // longer text for the project page; the summary is used without it
   cover?: string;
   demoHref?: string;
-  repo?: string; // public GitHub repository as owner/name; shows its last commit date
-  // Only projects with a case study get a page at /projects/<slug>.
+  repo?: string; // public GitHub repository as owner/name; its last commit counts toward the Updated date
   caseStudy?: CaseStudy;
 };
 
@@ -35,9 +43,9 @@ export const projects: Project[] = [
     cover: '/games/pokermindpro/icons/Icon-512.png',
     demoHref: '/games/pokermindpro/',
     repo: 'tenshinouta1979/PlayPokerLikeAPro',
+    description: 'An interactive Hold’em trainer that classifies starting hands and gives beginners plain-language feedback on each decision. It also includes a Blackjack card-counting trainer.',
     caseStudy: {
       category: 'Interactive Showcase',
-      description: 'An interactive Hold’em trainer that classifies starting hands and gives beginners plain-language feedback on each decision. It also includes a Blackjack card-counting trainer.',
       stack: ['Dart', 'Flutter', 'Web / Android / iOS'],
       context: 'Help new players build judgment through practice, without making them learn range charts or poker terminology before playing a hand.',
       approach: 'A pure Dart game engine handles game state and rules separately from the Flutter interface. In Hold’em, a rules-based coach classifies all 169 starting-hand types and uses the current betting context to explain a recommended play. Feedback stays visible as the hand continues.',
@@ -92,13 +100,13 @@ export const projects: Project[] = [
   {
     slug: 'event-driven-ai-rag',
     title: 'RAG Pipeline',
-    status: 'past',
+    status: 'released',
     badge: 'Small tryout',
     icon: 'workflow',
     summary: 'Built and operated on n8n and Supabase.',
+    description: 'A small tryout of self-hosted workflow orchestration and retrieval-augmented generation, built and operated on n8n and Supabase.',
     caseStudy: {
       category: 'AI Infrastructure',
-      description: 'A small tryout of self-hosted workflow orchestration and retrieval-augmented generation, built and operated on n8n and Supabase.',
       stack: ['n8n', 'Supabase', 'GCP', 'LLMs'],
       context: 'Bring ingestion, retrieval, and generation into a single event-driven workflow while keeping infrastructure and model costs predictable.',
       approach: 'Self-hosted n8n orchestrates events and ingestion. Supabase stores the documents and vector index, while model calls are handled by a downstream generation step. GCP hosts the workflow services.',
@@ -114,13 +122,13 @@ export const projects: Project[] = [
   {
     slug: 'degreecenter',
     title: 'DegreeCenter',
-    status: 'past',
+    status: 'released',
     badge: 'Sold',
     icon: 'founder',
     summary: 'Credential verification for Korean police and military recruiting.',
+    description: 'Built an academic credential verification platform for Korean police and military recruiting. Sold the business to a competitor.',
     caseStudy: {
       category: 'Founder, 2007–2010',
-      description: 'Built an academic credential verification platform for Korean police and military recruiting. Sold the business to a competitor.',
       stack: ['Credential Verification', 'Acquired'],
       context: 'Founded DegreeCenter to make academic credential verification easier for institutions that needed reliable confirmation.',
       approach: 'Built a dedicated platform for submitting credential checks and reviewing verification results, designed around the needs of Korean police and military recruiters.',

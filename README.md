@@ -28,10 +28,34 @@ In a second shell, install the browser with `npx playwright install chromium` an
 
 - `data/resume.ts`: profile, links, metrics, tech stack, and experience (shown on `/experience`).
 - `data/sections.ts`: main menu links.
-- `data/projects.ts`: project cards. `in-progress` projects are listed under Active, the rest under Concepts & Past. An optional `repo` (public `owner/name`) shows the repository's last commit date. Add an optional `caseStudy` to give a project its own page at `/projects/<slug>`.
+- `data/projects.ts`: projects. Each entry gets a home page card and its own page; see [Add a project](#add-a-project).
 - `data/games.ts`: the Gamer section's line and current games. The smoke test checks the list, so update `scripts/smoke.mjs` with it.
-- `content/updates.md`: paste a `## YYYY-MM-DD | slug` entry (template and valid slugs are at the top of the file). The newest entry sets the project's "Updated" date, and the three newest appear on the home page. An invalid date, slug, image, or link fails the build.
+- `content/updates.md`: paste a `## YYYY-MM-DD | slug` entry (the template is at the top of the file). Entries form the timeline on the project's page, and the first sentence of each of the five newest appears under Recent activity on the home page. An invalid date, slug, image, or link fails the build.
 - `content/notes/*.mdx`: add a lower-case hyphenated filename and front matter with `title`, `description`, `date` (quoted YYYY-MM-DD), and `tag`. Only commit trusted MDX; it is compiled as code.
 - `public/resume-ryan-lee.pdf`: regenerate the public résumé from `data/resume.ts` with `npm run resume:pdf` after installing Chromium as above.
 
-The GitHub panel reads the public profile calendar and ranks languages by primary language among up to 100 recently updated public, non-fork repositories. The data is fetched at build time into `/api/github.json` (refreshed by the daily scheduled deploy). If GitHub rate-limits or is unreachable, the affected part falls back to a profile link and an unavailable message, and project last commit dates are omitted. An optional build-time `GITHUB_TOKEN` raises the REST limit (CI passes the workflow token); keep it out of source control.
+### Add a project
+
+Paste this into the `projects` array in `data/projects.ts` and edit it. The card, the page at `/projects/<slug>`, and the smoke test pick it up automatically.
+
+```ts
+  {
+    slug: 'my-project',      // lower-case, hyphenated; becomes the URL
+    title: 'My Project',     // public, so use a descriptive name until the real one is registered
+    status: 'in-progress',   // released | in-progress | paused | concept; sets the color
+    badge: 'In progress',    // badge text, such as 'Sold' or 'In progress · Playable demo'
+    icon: 'workflow',        // workflow | chart | founder | gamepad | company | share | vote | people
+    summary: 'One short sentence for the card.',
+    // Optional:
+    // description: 'Longer text for the project page. The summary is used without it.',
+    // cover: '/path/under/public.png',
+    // demoHref: '/games/my-project/',
+    // repo: 'owner/name',   // public GitHub repository
+  },
+```
+
+- `in-progress` projects are listed under Active, the rest under Concepts & Past, in array order.
+- "Updated" shows the newer of the project's latest `content/updates.md` entry and the last commit to `repo`, checked at build time. It is hidden when there is neither.
+- An optional `caseStudy` adds architecture, context, approach, and takeaways to the page. Copy the shape from an existing entry.
+
+The GitHub panel reads the public profile calendar and ranks languages by primary language among up to 100 recently updated public, non-fork repositories. The data is fetched at build time into `/api/github.json` (refreshed by the daily scheduled deploy). If GitHub rate-limits or is unreachable, the affected part falls back to a profile link and an unavailable message, and project "Updated" dates come from `content/updates.md` alone. An optional build-time `GITHUB_TOKEN` raises the REST limit (CI passes the workflow token); keep it out of source control.

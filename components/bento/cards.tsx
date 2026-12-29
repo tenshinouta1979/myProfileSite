@@ -3,10 +3,10 @@ import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Brush, Building2, ChevronDown, Download, Droplet, Flame, Gamepad2, MapPin, Moon, Share2, Skull, Swords, TrendingUp, Trophy, Users, Vote, WalletCards, Workflow } from 'lucide-react';
 import { gamer } from '@/data/games';
 import { availability, earlierRoles, experience, profile, speaking, stack } from '@/data/resume';
-import { projects, type Project } from '@/data/projects';
+import { projects, statusLabels, type Project } from '@/data/projects';
 import { getLastCommitDate } from '@/lib/github';
 import { formatNoteDate, getNotes } from '@/lib/notes';
-import { getUpdates, type Update } from '@/lib/updates';
+import { firstSentence, getUpdates, latestDate, type Update } from '@/lib/updates';
 
 const projectIcons = {
   workflow: Workflow, chart: TrendingUp, founder: Trophy, gamepad: Gamepad2,
@@ -48,37 +48,57 @@ export function StatusBadge({ project }: { project: Project }) {
   return <span className={`status-badge status-${project.status}`}>{project.badge}</span>;
 }
 
-/** Date of the newest update entry and, for projects with a public repository, of its last commit. */
-export async function ProjectDates({ project }: { project: Project }) {
-  const updated = (await getUpdates()).find(({ slug }) => slug === project.slug)?.date;
-  const committed = project.repo ? await getLastCommitDate(project.repo) : null;
-  if (!updated && !committed) return null;
+export function StatusLegend() {
   return (
-    <div className="project-dates">
-      {updated && <span className="updated">Updated <time dateTime={updated}>{formatNoteDate(updated)}</time></span>}
-      {committed && <span className="last-commit">Last commit <time dateTime={committed}>{formatNoteDate(committed)}</time></span>}
-    </div>
+    <ul className="status-legend" role="list" aria-label="Project status colors">
+      {Object.entries(statusLabels).map(([status, label]) => <li key={status} className={`status-${status}`}>{label}</li>)}
+    </ul>
   );
 }
 
-export function UpdateList({ updates, showProject = false }: { updates: Update[]; showProject?: boolean }) {
+/** The newer of the latest update entry and, for projects with a public repository, its last commit. */
+export async function UpdatedDate({ project }: { project: Project }) {
+  const entry = (await getUpdates()).find(({ slug }) => slug === project.slug)?.date;
+  const updated = latestDate(entry, project.repo ? await getLastCommitDate(project.repo) : null);
+  if (!updated) return null;
+  return <p className="updated">Updated <time dateTime={updated}>{formatNoteDate(updated)}</time></p>;
+}
+
+export function UpdateList({ updates }: { updates: Update[] }) {
   return (
     <ol className="update-list">
-      {updates.map((update, index) => {
-        const project = showProject && projects.find(({ slug }) => slug === update.slug);
-        return (
-          <li key={index}>
-            <p className="meta">
-              <time dateTime={update.date}>{formatNoteDate(update.date)}</time>
-              {project && <> · {project.caseStudy ? <Link href={`/projects/${project.slug}`}>{project.title}</Link> : project.title}</>}
-            </p>
-            <p className="update-body">{update.body}</p>
-            {update.image && <Image src={update.image} alt="" width={640} height={360} unoptimized />}
-            {update.link && <a className="inline-link" href={update.link}>View link<ArrowUpRight size={16} aria-hidden="true" /></a>}
-          </li>
-        );
-      })}
+      {updates.map((update, index) => (
+        <li key={index}>
+          <p className="meta"><time dateTime={update.date}>{formatNoteDate(update.date)}</time></p>
+          <p className="update-body">{update.body}</p>
+          {update.image && <Image src={update.image} alt="" width={640} height={360} unoptimized />}
+          {update.link && <a className="inline-link" href={update.link}>View link<ArrowUpRight size={16} aria-hidden="true" /></a>}
+        </li>
+      ))}
     </ol>
+  );
+}
+
+/** One line per update across all projects; the full entries are on the project pages. */
+export async function ActivityFeed() {
+  const recent = (await getUpdates()).slice(0, 5);
+  if (!recent.length) return null;
+  return (
+    <section className="activity" aria-labelledby="activity-heading">
+      <h3 id="activity-heading">Recent activity</h3>
+      <ol role="list">
+        {recent.map(({ date, slug, body }, index) => {
+          const project = projects.find((entry) => entry.slug === slug)!; // parseUpdates rejects unknown slugs
+          return (
+            <li key={index} className={`status-${project.status}`}>
+              <time dateTime={date}>{formatNoteDate(date)}</time>
+              <Link href={`/projects/${slug}`}>{project.title}</Link>
+              <p>{firstSentence(body)}</p>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }
 
@@ -93,7 +113,7 @@ export function DemoLink({ href }: { href: string }) {
 export function ProjectCard({ project }: { project: Project }) {
   const Icon = projectIcons[project.icon];
   return (
-    <article className="project-card">
+    <article className={`project-card status-${project.status}`}>
       <div className="project-cover">
         {project.cover
           ? <Image src={project.cover} alt="" width={160} height={160} unoptimized />
@@ -101,10 +121,8 @@ export function ProjectCard({ project }: { project: Project }) {
       </div>
       <div className="project-body">
         <StatusBadge project={project} />
-        <ProjectDates project={project} />
-        <h4>
-          {project.caseStudy ? <Link href={`/projects/${project.slug}`}>{project.title}</Link> : project.title}
-        </h4>
+        <UpdatedDate project={project} />
+        <h4><Link href={`/projects/${project.slug}`}>{project.title}</Link></h4>
         <p>{project.summary}</p>
         {project.demoHref && <DemoLink href={project.demoHref} />}
       </div>
