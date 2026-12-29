@@ -2,17 +2,13 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { projects } from '../data/projects.ts';
+import { isDate, splitEntries } from './entries.ts';
 
 export type Update = { date: string; slug: string; body: string; image?: string; link?: string };
 
+const format = '## YYYY-MM-DD | slug';
 const aliases: Record<string, string> = { rag: 'event-driven-ai-rag' };
 const publicDirectory = join(process.cwd(), 'public');
-
-function isDate(value: string) {
-  const time = Date.parse(`${value}T00:00:00Z`);
-  // The round trip rejects dates that roll over, such as 2026-02-30.
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(time) && new Date(time).toISOString().startsWith(value);
-}
 
 function parseImage(value: string, fail: (reason: string) => never) {
   const path = value.replace(/^\/?(?:public\/)?/, '');
@@ -23,21 +19,9 @@ function parseImage(value: string, fail: (reason: string) => never) {
 
 /** Parses content/updates.md. Returns the newest entry first; entries on the same day keep file order. */
 export function parseUpdates(source: string): Update[] {
-  // Blank out comments but keep their line breaks, so errors report the real line number.
-  const lines = source.replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, '')).split('\n');
-  const entries: { line: number; heading: string; text: string[] }[] = [];
-  lines.forEach((raw, index) => {
-    const text = raw.trim();
-    if (!text) return;
-    if (text.startsWith('##')) entries.push({ line: index + 1, heading: text.slice(2), text: [] });
-    else if (entries.length) entries[entries.length - 1].text.push(text);
-    else throw new Error(`content/updates.md:${index + 1}: text before the first "## YYYY-MM-DD | slug" line`);
-  });
-
-  return entries.map(({ line, heading, text }) => {
-    const fail = (reason: string): never => { throw new Error(`content/updates.md:${line}: ${reason}`); };
+  return splitEntries(source, 'content/updates.md', format).map(({ heading, text, fail }) => {
     const parts = heading.split('|').map((part) => part.trim());
-    if (parts.length !== 2) fail('heading must be "## YYYY-MM-DD | slug"');
+    if (parts.length !== 2) fail(`heading must be "${format}"`);
     const [date, name] = parts;
     if (!isDate(date)) fail(`invalid date: ${date}`);
     const slug = Object.hasOwn(aliases, name) ? aliases[name] : name;

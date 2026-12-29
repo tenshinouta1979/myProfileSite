@@ -52,7 +52,7 @@ export const stack = [
   { name: 'Cloud & Orchestration', skills: ['Azure', 'AWS', 'GCP', 'Kubernetes', 'Docker', 'Terraform/IaC', 'Linux', 'Jenkins', 'CI/CD'] },
   { name: 'Identity & Security', skills: ['IAM', 'OAuth', 'SAML', 'Entra ID', 'SecOps'] },
   { name: 'Languages & Data', skills: ['Python', 'Node.js', 'JavaScript', 'React Native', 'C#/.NET', 'SQL', 'MySQL', 'MS SQL Server', 'Supabase'] },
-  { name: 'AI & Automation', skills: ['n8n', 'RAG Pipelines', 'MCP', 'LLM Integration'] },
+  { name: 'AI & Automation', skills: ['n8n', 'RAG Pipelines', 'MCP', 'LLM Integration', 'Multi-Ai collaboration design and operation'] },
 ];
 
 export const experience = [

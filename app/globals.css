@@ -33,7 +33,10 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
 .site-nav a:hover, .wordmark:hover { color: var(--accent); }
 .site-nav .nav-button { padding-inline: 16px; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); font-weight: 600; }
 .site-nav .nav-button:hover { background: #eff6ff; }
-.site-footer { padding-block: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+.site-footer { padding-block: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+.footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; }
+.site-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+.site-footer a:hover { color: var(--accent); text-decoration: underline; }
 
 .band { padding-block: 96px; }
 .band-alt { background: var(--bg-alt); border-block: 1px solid var(--border); }
@@ -214,6 +217,13 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
 .architecture svg { display: block; width: 100%; height: auto; }
 .architecture .flow-vertical { display: none; max-width: 360px; margin-inline: auto; }
 .architecture figcaption { padding: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 16px; }
+
+.revision-list > li { max-width: none; padding-block: 32px; border-top: 1px solid var(--border); }
+.revision-list .meta strong { color: var(--accent); font-weight: 700; }
+.revision-list h2 { margin-block: 4px 16px; font-size: 24px; }
+.revision-list dl { display: grid; gap: 12px; }
+.revision-list dl div { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; }
+.revision-list dt { color: var(--muted); font-weight: 600; }
 
 /* The graph needs its full width here, so the details move underneath. */
 @media (max-width: 1080px) {

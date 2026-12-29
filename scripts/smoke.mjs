@@ -4,6 +4,7 @@ import { chromium } from 'playwright';
 import { connections, hubs } from '../data/connections.ts';
 import { projects, statusLabels } from '../data/projects.ts';
 import { buildGraph } from '../lib/graph.ts';
+import { parseRevisions } from '../lib/revisions.ts';
 import { firstSentence, latestDate, parseUpdates } from '../lib/updates.ts';
 
 const baseURL = process.env.BASE_URL || 'http://localhost:3000';
@@ -12,6 +13,7 @@ const output = 'screenshots-local';
 const routes = [
   ['home', '/', 'I picture a new world. Then I build.'],
   ['experience', '/experience', 'Experience'],
+  ['revisions', '/revisions', 'Revisions'],
   ['project', '/projects/event-driven-ai-rag', 'RAG Pipeline'],
   ['showcase', '/projects/pokermind-pro', 'PokerMind Pro'],
   ['note', '/notes/zero-trust-cross-domain-sso', 'Designing Zero-Trust Cross-Domain SSO for Public Sector Platforms'],
@@ -22,6 +24,7 @@ for (const { slug, title } of projects) {
 if (screenshots) await mkdir(output, { recursive: true });
 
 const updates = parseUpdates(await readFile('content/updates.md', 'utf8'));
+const revisions = parseRevisions(await readFile('content/revisions.md', 'utf8'));
 
 // Unregistered projects must keep their descriptive names.
 for (const [slug, title] of [
@@ -50,6 +53,26 @@ for (const [entry, reason] of [
   ['## 2026-01-01 | companyhq\nText\nimage: /games/pokermindpro/icons/brand.svg', /image must be/],
 ]) assert.throws(() => parseUpdates(entry), reason);
 console.log('PASS updates parser: valid entries, alias, ordering and rejected entries');
+
+const parts = 'what: One.\nhow: Two.\nwhy: Three.';
+assert.deepEqual(
+  parseRevisions(`<!-- template -->\n## v2.9 | 2026-01-01 | Older\r\nWhat: One\r\nmore.\r\nhow: Two.\r\nwhy: Three.\n## v2.10 | 2026-01-02 | Newer\n${parts}\n`),
+  [
+    { version: 'v2.10', date: '2026-01-02', title: 'Newer', what: 'One.', how: 'Two.', why: 'Three.' },
+    { version: 'v2.9', date: '2026-01-01', title: 'Older', what: 'One more.', how: 'Two.', why: 'Three.' },
+  ], 'revisions parse and sort by version number');
+for (const [entry, reason] of [
+  ['', /no entries/],
+  [`Text\n## v2.0 | 2026-01-01 | Title\n${parts}`, /:1: text before the first/],
+  [`## v2.0 | 2026-01-01\n${parts}`, /heading must be/],
+  [`## 2.0 | 2026-01-01 | Title\n${parts}`, /version must look like/],
+  [`## v2.0 | 2026-02-30 | Title\n${parts}`, /invalid date/],
+  [`## v2.0 | 2026-01-01 | A\n${parts}\n## v2.0 | 2026-01-01 | B\n${parts}`, /:5: version is used twice/],
+  ['## v2.0 | 2026-01-01 | Title\nwhat: One.\nhow: Two.', /why: is missing/],
+  ['## v2.0 | 2026-01-01 | Title\nText', /must start with/],
+  [`## v2.0 | 2026-01-01 | Title\n${parts}\nwhat: Again.`, /more than one what/],
+]) assert.throws(() => parseRevisions(entry), reason);
+console.log('PASS revisions parser: valid entries, version order and rejected entries');
 
 assert.equal(latestDate('2026-01-02', '2026-01-03'), '2026-01-03', 'newer commit wins');
 assert.equal(latestDate('2026-01-04', '2026-01-03'), '2026-01-04', 'newer entry wins');
@@ -225,6 +248,12 @@ try {
         for (const section of ['Earlier roles', 'Certifications', 'Training', 'Education', 'Tech stack']) {
           await page.getByRole('heading', { name: section, exact: true }).waitFor();
         }
+        await page.locator('.stack dd').getByText('Multi-Ai collaboration design and operation').waitFor();
+      } else if (name === 'revisions') {
+        assert.deepEqual(await page.locator('.revision-list > li').evaluateAll((all) => all.map((row) => [
+          row.querySelector('strong').textContent, row.querySelector('time').getAttribute('datetime'), row.querySelector('h2').textContent,
+          ...[...row.querySelectorAll('dd')].map((cell) => cell.textContent),
+        ])), revisions.map(({ version, date, title, what, how, why }) => [version, date, title, what, how, why]), 'revision notes');
       } else if (name === 'project') {
         await page.getByRole('img', { name: 'System architecture flow' }).waitFor();
       } else if (name === 'showcase') {
@@ -244,6 +273,9 @@ try {
         assert.deepEqual(await page.locator('.update-body').allTextContents(), timeline, `${path} update timeline`);
         assert.equal(await page.getByText('No updates posted yet.', { exact: true }).count(), timeline.length ? 0 : 1, `${path} empty timeline`);
       }
+      const footerLink = page.locator('.site-footer').getByRole('link');
+      assert.equal(await footerLink.textContent(), `${revisions[0].version} · Revisions`, `${path} footer version`);
+      assert.equal(await footerLink.getAttribute('href'), '/revisions', `${path} footer link`);
       assert.equal(await page.getByText('Solution Architect').count(), 0, `old title is gone from ${path}`);
       const dimensions = await page.evaluate(() => ({ content: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }));
       assert.equal(dimensions.viewport, width, `${device} ${path} viewport width`);

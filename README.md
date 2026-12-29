@@ -32,6 +32,7 @@ In a second shell, install the browser with `npx playwright install chromium` an
 - `data/projects.ts`: projects. Each entry gets a home page card and its own page; see [Add a project](#add-a-project).
 - `data/games.ts`: the Gamer section's line and current games. The smoke test checks the list, so update `scripts/smoke.mjs` with it.
 - `content/updates.md`: paste a `## YYYY-MM-DD | slug` entry (the template is at the top of the file). Entries form the timeline on the project's page, and the first sentence of each of the five newest appears under Recent activity on the home page. An invalid date, slug, image, or link fails the build.
+- `content/revisions.md`: when the site itself changes, paste a `## vX.Y | YYYY-MM-DD | Title` entry with `what:`, `how:` and `why:` (the template is at the top of the file). Entries appear on `/revisions`, and the highest version is shown in the footer. A repeated version, an invalid date, or a missing part fails the build.
 - `content/notes/*.mdx`: add a lower-case hyphenated filename and front matter with `title`, `description`, `date` (quoted YYYY-MM-DD), and `tag`. Only commit trusted MDX; it is compiled as code.
 - `public/resume-ryan-lee.pdf`: regenerate the public résumé from `data/resume.ts` with `npm run resume:pdf` after installing Chromium as above.
 
