@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { identities } from '../data/identities.ts';
 import { projects, statusLabels } from '../data/projects.ts';
 import { parseRevisions } from '../lib/revisions.ts';
 import { firstSentence, latestDate, parseUpdates } from '../lib/updates.ts';
@@ -92,17 +93,25 @@ async function checkUpdated(container, { slug, repo }) {
   else assert.equal(date, entry, `${slug} updated date`);
 }
 
-// Exactly one menu link is active, and it is the only one that looks different.
+const moreLabels = ['Identity', 'Notes'];
+
+// Exactly one item in the menu bar is active, and it is the only one that looks different.
+// For a link under More that is the More button, and the link itself is marked inside the menu.
 async function checkActive(page, label, context) {
-  const read = () => page.locator('.site-nav a').evaluateAll((links) => {
+  const read = () => page.locator('.site-nav').evaluate((nav) => {
+    const links = [...nav.querySelectorAll(':scope > a, .nav-more > button')];
+    const name = (el) => el.getAttribute('aria-label') ?? el.textContent;
     const look = (el) => { const { color, borderBottomColor, backgroundColor } = getComputedStyle(el); return [color, borderBottomColor, backgroundColor].join(); };
     const looks = links.map(look);
     return {
-      current: links.filter((el) => el.hasAttribute('aria-current')).map((el) => el.textContent),
-      distinct: links.filter((_, index) => looks.filter((other) => other === looks[index]).length === 1).map((el) => el.textContent),
+      current: links.filter((el) => el.hasAttribute('aria-current')).map(name),
+      distinct: links.filter((_, index) => looks.filter((other) => other === looks[index]).length === 1).map(name),
+      more: [...nav.querySelectorAll('.nav-menu [aria-current]')].map(name),
     };
   });
-  const expected = { current: [label], distinct: [label] };
+  const inMore = moreLabels.includes(label);
+  const item = inMore ? 'More' : label;
+  const expected = { current: [item], distinct: [item], more: inMore ? [label] : [] };
   await page.mouse.move(0, 0); // hovering also colors a link
   let actual;
   for (let attempt = 0; attempt < 30; attempt += 1) {
@@ -158,19 +167,22 @@ try {
         assert.equal(await page.getByRole('link', { name: 'Resume PDF' }).count(), 0, 'resume download is not on home');
         await page.getByText('Technical Lead | DevOps, System Integration, Modernization & Cloud Migration', { exact: true }).waitFor();
         await page.getByRole('link', { name: 'ryanleetech.com', exact: true }).waitFor();
-        assert.deepEqual(await page.locator('nav a').evaluateAll((links) => links.map((link) => [link.textContent, link.getAttribute('href')])),
-          [['Overview', '/#overview'], ['Projects', '/#projects'], ['Gamer', '/#gamer'], ['Experience', '/experience'], ['Notes', '/#notes'], ['Contact', '/#contact']], 'menu');
+        assert.deepEqual(await page.locator('nav a').evaluateAll((links) => links.map((link) => [link.getAttribute('aria-label') ?? link.textContent, link.getAttribute('href')])),
+          [['Home', '/#overview'], ['Projects', '/#projects'], ['Experience', '/experience'], ['Contact', '/#contact'], ['Identity', '/#identity'], ['Notes', '/#notes']], 'menu');
         assert.ok(await page.locator('.site-nav').evaluate((nav) => nav.scrollWidth <= nav.clientWidth), `${device} menu fits without scrolling`);
         assert.equal(await page.locator('#experience, .timeline').count(), 0, 'experience is not on home');
-        for (const id of ['overview', 'projects', 'gamer', 'notes', 'contact']) {
+        for (const id of ['overview', 'projects', 'identity', 'notes', 'contact']) {
           assert.equal(await page.locator(`section#${id}`).count(), 1, `section #${id}`);
         }
-        const gamer = page.locator('#gamer');
-        await gamer.getByRole('heading', { level: 2, name: 'Gamer', exact: true }).waitFor();
-        await gamer.getByText('Experience is where I worked. Gamer is who I chose to be.', { exact: true }).waitFor();
-        assert.deepEqual(await gamer.getByRole('listitem').allTextContents(),
+        const identity = page.locator('#identity');
+        await identity.getByRole('heading', { level: 2, name: 'Identity', exact: true }).waitFor();
+        assert.deepEqual(await identity.locator('.identity-card').evaluateAll((cards) => cards.map((card) => [card.querySelector('h3').textContent, card.querySelector('p').textContent])),
+          identities.map(({ name, line }) => [name, line]), 'identities');
+        assert.equal(await identity.locator('.identity-art svg[aria-hidden="true"]').count(), identities.length, 'one icon per identity');
+        await identity.getByRole('heading', { level: 3, name: 'Now playing', exact: true }).waitFor();
+        assert.deepEqual(await identity.locator('.game-list').getByRole('listitem').allTextContents(),
           ['Path of Exile 1', 'Path of Exile 2', 'Code Vein II', 'Slay the Spire 2', 'Clair Obscur: Expedition 33', 'No Rest for the Wicked', 'PRAGMATA'], 'current games');
-        assert.equal(await gamer.getByRole('link', { name: 'PokerMind Pro grew out of this' }).getAttribute('href'), '/projects/pokermind-pro');
+        assert.equal(await identity.getByRole('link', { name: 'PokerMind Pro grew out of this' }).getAttribute('href'), '/projects/pokermind-pro');
         await page.getByRole('heading', { name: 'Speaking & Mentoring', exact: true }).waitFor();
         assert.equal(await page.getByRole('link', { name: 'Email Ryan' }).getAttribute('href'), 'mailto:ryan_lee@live.com');
         assert.match(await page.getByRole('link', { name: 'Ryan Lee Space (Notion)' }).getAttribute('href'), /^https:\/\/[^/]+\.notion\.site\//);
@@ -273,15 +285,86 @@ try {
   }
   console.log('PASS sections: one shared background in light and dark color schemes');
 
+  // The More menu opens and closes by click, tap and keyboard, and stays inside the window.
+  for (const [width, height, hasTouch] of [[1440, 1000, false], [390, 844, true], [320, 640, true]]) {
+    for (const colorScheme of ['light', 'dark']) {
+      const page = await browser.newPage({ baseURL, colorScheme, viewport: { width, height }, isMobile: hasTouch, hasTouch });
+      const at = `at ${width}x${height} in ${colorScheme} mode`;
+      await page.goto('/');
+      const more = page.getByRole('button', { name: 'More', exact: true });
+      const menu = page.locator('#nav-more-menu');
+      const identity = menu.getByRole('link', { name: 'Identity', exact: true });
+      const press = (target) => (hasTouch ? target.tap() : target.click());
+      const expectOpen = async (open, when) => {
+        await menu.waitFor({ state: open ? 'visible' : 'hidden' });
+        assert.equal(await more.getAttribute('aria-expanded'), String(open), `More expanded state ${when} ${at}`);
+      };
+      const focused = (target) => target.evaluate((el) => el === document.activeElement);
+
+      const home = page.locator('.site-nav').getByRole('link', { name: 'Home', exact: true });
+      assert.equal(await home.textContent(), '', `Home is an icon ${at}`);
+      assert.equal(await home.locator('svg[aria-hidden="true"]').count(), 1, `Home icon is hidden from screen readers ${at}`);
+      assert.equal(await more.getAttribute('aria-controls'), 'nav-more-menu');
+      await expectOpen(false, 'on load');
+
+      await press(more);
+      await expectOpen(true, 'after pressing it');
+      assert.deepEqual(await menu.getByRole('link').allTextContents(), moreLabels, `More links ${at}`);
+      const problems = await page.locator('.site-nav').evaluate((nav) => [...nav.querySelectorAll('a, button')]
+        .filter((el) => {
+          const { left, right, top, bottom, height: tall } = el.getBoundingClientRect();
+          const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+          return left < 0 || right > document.documentElement.clientWidth || tall < 44 || !el.contains(hit);
+        }).map((el) => el.getAttribute('aria-label') ?? el.textContent));
+      assert.deepEqual(problems, [], `menu items that are cut off, covered or too small ${at}`);
+
+      await press(more);
+      await expectOpen(false, 'after pressing it again');
+      await press(more);
+      await expectOpen(true, 'before pressing outside');
+      if (hasTouch) await page.touchscreen.tap(5, height - 5);
+      else await page.mouse.click(5, height - 5);
+      await expectOpen(false, 'after pressing outside');
+
+      await more.focus();
+      await page.keyboard.press('Enter');
+      await expectOpen(true, 'after Enter');
+      await page.keyboard.press('Tab');
+      assert.ok(await focused(identity), `Tab moves into the menu ${at}`);
+      await page.keyboard.press('Escape');
+      await expectOpen(false, 'after Escape');
+      assert.ok(await focused(more), `Escape returns focus to More ${at}`);
+      await page.keyboard.press('Enter');
+      for (let step = 0; step <= moreLabels.length; step += 1) await page.keyboard.press('Tab');
+      await expectOpen(false, 'after tabbing past the menu');
+
+      await press(more);
+      await press(identity);
+      await expectOpen(false, 'after choosing a link');
+      await settle(page);
+      await checkActive(page, 'Identity', `after choosing it under More ${at}`);
+      if (screenshots) {
+        await press(more);
+        await page.screenshot({ path: `${output}/menu-${width}-${colorScheme}.png` });
+      }
+      await page.close();
+    }
+  }
+  console.log('PASS More menu: click, tap, keyboard, labels and fit on desktop and phones');
+
   // Contact must reach the top on every window height, including a very tall one.
   for (const [width, height] of [[1440, 1000], [1440, 1800], [390, 844]]) {
     const nav = await browser.newPage({ baseURL, viewport: { width, height } });
     const at = `at ${width}x${height}`;
     const link = (label) => nav.locator('.site-nav').getByRole('link', { name: label, exact: true });
-    await nav.goto('/');
-    await checkActive(nav, 'Overview', `on load ${at}`);
-    for (const label of ['Contact', 'Notes', 'Gamer', 'Projects', 'Overview', 'Contact']) {
+    const choose = async (label) => {
+      if (moreLabels.includes(label)) await nav.getByRole('button', { name: 'More', exact: true }).click();
       await link(label).click();
+    };
+    await nav.goto('/');
+    await checkActive(nav, 'Home', `on load ${at}`);
+    for (const label of ['Contact', 'Notes', 'Identity', 'Projects', 'Home', 'Contact']) {
+      await choose(label);
       await settle(nav);
       await checkActive(nav, label, `after clicking ${label} ${at}`);
       if (label === 'Contact') {
@@ -294,26 +377,30 @@ try {
       await checkActive(nav, label, `after clicking ${label} and pressing a key ${at}`);
     }
     // While scrolling to a clicked section, the ones passed on the way stay inactive.
-    await link('Overview').click();
+    await link('Home').click();
     await settle(nav);
     await nav.evaluate(() => {
       window.seen = new Set();
-      const watch = () => { window.seen.add(document.querySelector('.site-nav [aria-current]')?.textContent); requestAnimationFrame(watch); };
+      const watch = () => {
+        const el = document.querySelector('.site-nav [aria-current]');
+        window.seen.add(el?.getAttribute('aria-label') ?? el?.textContent);
+        requestAnimationFrame(watch);
+      };
       watch();
     });
     await link('Contact').click();
     await settle(nav);
-    assert.deepEqual(await nav.evaluate(() => [...window.seen]), ['Overview', 'Contact'], `no other link lights up on the way ${at}`);
+    assert.deepEqual(await nav.evaluate(() => [...window.seen]), ['Home', 'Contact'], `no other link lights up on the way ${at}`);
 
     await nav.goto('/');
-    for (const [id, label] of [['projects', 'Projects'], ['gamer', 'Gamer']]) {
+    for (const [id, label] of [['projects', 'Projects'], ['identity', 'Identity']]) {
       await nav.evaluate((target) => window.scrollTo({ top: document.getElementById(target).offsetTop, behavior: 'instant' }), id);
       await checkActive(nav, label, `after scrolling to ${label} ${at}`);
     }
     await nav.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
     await checkActive(nav, 'Contact', `at the page end ${at}`);
     await nav.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await checkActive(nav, 'Overview', `back at the top ${at}`);
+    await checkActive(nav, 'Home', `back at the top ${at}`);
 
     await link('Experience').click();
     await nav.waitForURL('**/experience');

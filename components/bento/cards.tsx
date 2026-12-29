@@ -1,7 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Brush, Building2, ChevronDown, Download, Droplet, Flame, Gamepad2, MapPin, Moon, Share2, Skull, Swords, TrendingUp, Trophy, Users, Vote, WalletCards, Workflow } from 'lucide-react';
-import { gamer } from '@/data/games';
+import { ArrowRight, ArrowUpRight, Brush, Building2, ChevronDown, Clapperboard, Download, DraftingCompass, Droplet, Flame, Gamepad2, MapPin, MicVocal, Moon, PenLine, Rocket, Share2, Skull, Sparkles, Swords, TrendingUp, Trophy, Users, Vote, WalletCards, Workflow } from 'lucide-react';
+import { games } from '@/data/games';
+import { identities } from '@/data/identities';
 import { availability, earlierRoles, experience, profile, speaking, stack } from '@/data/resume';
 import { projects, statusLabels, type Project } from '@/data/projects';
 import { getLastCommitDate } from '@/lib/github';
@@ -12,6 +13,8 @@ const projectIcons = {
   workflow: Workflow, chart: TrendingUp, founder: Trophy, gamepad: Gamepad2,
   company: Building2, share: Share2, vote: Vote, people: Users,
 };
+
+const identityIcons = { gamepad: Gamepad2, pen: PenLine, compass: DraftingCompass, rocket: Rocket, mic: MicVocal, film: Clapperboard, sparkles: Sparkles };
 
 const gameIcons = { skull: Skull, flame: Flame, droplet: Droplet, cards: WalletCards, brush: Brush, swords: Swords, moon: Moon };
 
@@ -130,16 +133,31 @@ export function ProjectCard({ project }: { project: Project }) {
   );
 }
 
-/** Seven current games; the project that grew out of them takes the eighth grid cell. */
-export function Gamer() {
+/** One tile per identity, then the Gamer's current games and the project that grew out of them. */
+export function Identity() {
   const project = projects.find(({ slug }) => slug === 'pokermind-pro');
   return (
     <>
-      <p className="lead">{gamer.line}</p>
-      <h3 className="group-heading">Now playing</h3>
+      <ul className="identity-grid" role="list">
+        {identities.map(({ name, line, icon, tone }) => {
+          const Icon = identityIcons[icon];
+          return (
+            <li key={name} className="identity-card">
+              <span className={`identity-art tone-${tone}`}><Icon size={48} strokeWidth={1.5} aria-hidden="true" /></span>
+              <div className="identity-body">
+                <h3>{name}</h3>
+                <p>{line}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="identity-more">…and more</p>
+      {/* Keeps old links to /#gamer working. */}
+      <h3 id="gamer" className="group-heading">Now playing</h3>
       <div className="game-grid">
         <ul className="game-list" role="list">
-          {gamer.games.map(({ name, icon, tone }) => {
+          {games.map(({ name, icon, tone }) => {
             const Icon = gameIcons[icon];
             return (
               <li key={name} className="game-card">

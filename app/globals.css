@@ -31,9 +31,19 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: var(--header-height); }
 .wordmark { font-weight: 700; }
 .site-nav { display: flex; align-items: center; gap: 24px; }
-.site-nav a { display: inline-flex; align-items: center; min-height: 44px; border-block: 3px solid transparent; color: var(--muted); font-size: 16px; font-weight: 500; }
-.site-nav a:hover, .wordmark:hover { color: var(--accent); }
-.site-nav a[aria-current] { border-bottom-color: currentColor; color: var(--accent); }
+.site-nav > a, .nav-more button { display: inline-flex; align-items: center; min-height: 44px; border-block: 3px solid transparent; color: var(--muted); font-size: 16px; font-weight: 500; }
+.site-nav > a:hover, .nav-more button:hover, .wordmark:hover { color: var(--accent); }
+.site-nav > a[aria-current], .nav-more button[aria-current] { border-bottom-color: currentColor; color: var(--accent); }
+.site-nav > .nav-icon { justify-content: center; min-width: 44px; }
+.nav-more { position: relative; }
+.nav-more button { gap: 4px; cursor: pointer; }
+.nav-more button svg { transition: transform .18s; }
+.nav-more button[aria-expanded="true"] svg { transform: rotate(180deg); }
+.nav-menu { position: absolute; top: calc(100% + 4px); right: 0; min-width: 160px; padding: 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); box-shadow: 0 8px 24px rgb(17 24 39 / .12); }
+.nav-menu a { display: flex; align-items: center; min-height: 44px; padding-inline: 12px; border-radius: 6px; color: var(--muted); font-size: 16px; font-weight: 500; }
+.nav-menu a:hover { background: var(--bg-alt); color: var(--accent); }
+.nav-menu a:focus-visible { outline-offset: -2px; }
+.nav-menu a[aria-current] { background: #eff6ff; color: var(--accent); font-weight: 600; }
 .site-footer { padding-block: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
 .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; }
 .site-footer a { display: inline-flex; align-items: center; min-height: 44px; }
@@ -103,7 +113,15 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
 .update-list .update-body { margin-top: 0; }
 .update-list img { width: auto; max-width: 100%; height: auto; max-height: 360px; margin-block: 8px; border: 1px solid var(--border); border-radius: 8px; }
 
-/* Gamer: tinted icon tiles. The list is flattened so all eight tiles share one grid. */
+/* Identity: one tinted tile per identity. */
+.identity-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.identity-card { display: flex; flex-direction: column; min-width: 0; max-width: none; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+.identity-art { display: grid; flex: none; place-items: center; height: 144px; }
+.identity-body { padding: 16px; }
+.identity-body p { margin-top: 4px; color: var(--muted); font-size: 16px; line-height: 1.5; }
+.identity-more { margin-top: 16px; color: var(--muted); }
+
+/* Current games: tinted icon tiles. The list is flattened so all eight tiles share one grid. */
 .game-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
 .game-list { display: contents; }
 .game-card { display: flex; flex-direction: column; min-width: 0; max-width: none; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
@@ -207,7 +225,7 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
 /* Below this width the horizontal diagram would shrink its text under 14px. */
 @media (max-width: 800px) {
   .active-projects, .other-projects, .notes-extra, .credentials { grid-template-columns: minmax(0, 1fr); }
-  .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .identity-grid, .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .active-projects .project-card:first-child { flex-direction: column; }
   .active-projects .project-card:first-child .project-cover { flex: none; border-right: 0; border-bottom: 1px solid var(--border); }
   .active-projects .project-card:first-child .project-body { padding: 24px; }
@@ -232,8 +250,12 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
   .site-header { top: -40px; }
   .header-inner { flex-direction: column; align-items: stretch; gap: 0; }
   .wordmark { display: flex; align-items: center; height: 40px; }
-  .site-nav { justify-content: space-between; gap: 4px; height: 48px; overflow-x: auto; }
-  .site-nav a { min-height: 48px; font-size: 14px; }
+  .site-nav { justify-content: space-between; gap: 4px; height: 48px; }
+  .site-nav > a, .nav-more button { min-height: 48px; font-size: 14px; }
+  .identity-grid { grid-template-columns: minmax(0, 1fr); }
+  .identity-card { flex-direction: row; }
+  .identity-art { width: 96px; height: auto; min-height: 96px; }
+  .identity-body { align-self: center; }
   .game-art { height: 104px; }
   .game-name { padding: 12px; }
   .activity { padding: 16px; }
