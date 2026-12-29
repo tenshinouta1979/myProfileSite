@@ -9,7 +9,7 @@ export default function Home() {
   return (
     <main id="main-content">
       <Overview />
-      <Section id="projects" title="Projects" alt>
+      <Section id="projects" title="Projects">
         <ActivityFeed />
         <StatusLegend />
         <h3 className="group-heading">Active</h3>
@@ -24,7 +24,7 @@ export default function Home() {
       <Section id="gamer" title="Gamer">
         <Gamer />
       </Section>
-      <Section id="notes" title="Notes" alt>
+      <Section id="notes" title="Notes">
         <NoteList />
         <div className="notes-extra">
           <Speaking />

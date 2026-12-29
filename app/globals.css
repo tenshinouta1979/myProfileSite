@@ -10,6 +10,8 @@
   --accent: #1d4ed8;
   --accent-dark: #1e40af;
   --header-height: 64px;
+  --footer-height: 77px; /* one line: 44px link, 32px padding, 1px border */
+  --contact-seam: 64px;
 }
 
 html { scroll-behavior: smooth; scroll-padding-top: var(--header-height); }
@@ -38,7 +40,8 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
 .site-footer a:hover { color: var(--accent); text-decoration: underline; }
 
 .band { padding-block: 96px; }
-.band-alt { background: var(--bg-alt); border-block: 1px solid var(--border); }
+/* Every section shares the page background, so none looks selected; only the menu marks the active one. */
+.band + .band { border-top: 1px solid var(--border); }
 .band h2 { margin-bottom: 32px; }
 .lead { font-size: 20px; line-height: 1.6; color: var(--text); }
 .meta { color: var(--muted); font-size: 14px; line-height: 1.5; }
@@ -53,7 +56,7 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
 .button-primary { background: var(--accent); color: #fff; }
 .button-primary:hover { background: var(--accent-dark); }
 
-/* Projects: white cards on the grey band. */
+/* Projects: bordered cards. */
 .group-heading { margin-block: 48px 16px; }
 .band h2 + .group-heading { margin-top: 0; }
 .active-projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
@@ -170,6 +173,10 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
 .inline-link, .contact-links a { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); font-weight: 600; overflow-wrap: anywhere; }
 .inline-link:hover, .contact-links a:hover { text-decoration: underline; }
 .inline-link svg, .contact-links svg { flex: none; }
+/* Contact fills the window between header and footer, so its link can bring it to the top
+   instead of stopping at the page end with Notes still in view. */
+#notes { padding-bottom: var(--contact-seam); }
+#contact { min-height: calc(100vh - var(--header-height) - var(--footer-height)); padding-top: var(--contact-seam); }
 .contact-links { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 24px; }
 .contact-links a { min-height: 44px; }
 
@@ -213,7 +220,7 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
 
 /* Phones: the logo row scrolls away and only the 48px menu row stays pinned. */
 @media (max-width: 620px) {
-  :root { --header-height: 48px; }
+  :root { --header-height: 48px; --contact-seam: 40px; }
   body { font-size: 16px; }
   h1 { font-size: 34px; }
   h2 { font-size: 26px; }

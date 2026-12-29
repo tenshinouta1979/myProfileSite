@@ -258,7 +258,22 @@ try {
     await page.close();
   }
 
-  // 1800px is tall enough for Notes and Contact to share the last screen.
+  // No section may look selected: they all show the page background, whatever the color scheme.
+  for (const colorScheme of ['light', 'dark']) {
+    const plain = await browser.newPage({ baseURL, colorScheme });
+    await plain.goto('/');
+    const painted = await plain.evaluate(() => {
+      const page = getComputedStyle(document.body).backgroundColor;
+      return [...document.querySelectorAll('main, main > section, #notes .notes-extra, #notes .notes-extra > section')]
+        .filter((el) => { const { backgroundColor, backgroundImage } = getComputedStyle(el); return backgroundImage !== 'none' || !['rgba(0, 0, 0, 0)', page].includes(backgroundColor); })
+        .map((el) => el.id || el.className || el.getAttribute('aria-labelledby') || el.tagName);
+    });
+    assert.deepEqual(painted, [], `sections with their own background in ${colorScheme} mode`);
+    await plain.close();
+  }
+  console.log('PASS sections: one shared background in light and dark color schemes');
+
+  // Contact must reach the top on every window height, including a very tall one.
   for (const [width, height] of [[1440, 1000], [1440, 1800], [390, 844]]) {
     const nav = await browser.newPage({ baseURL, viewport: { width, height } });
     const at = `at ${width}x${height}`;
@@ -269,6 +284,10 @@ try {
       await link(label).click();
       await settle(nav);
       await checkActive(nav, label, `after clicking ${label} ${at}`);
+      if (label === 'Contact') {
+        const gap = await nav.evaluate(() => document.getElementById('contact').getBoundingClientRect().top - document.querySelector('.site-header').getBoundingClientRect().bottom);
+        assert.ok(Math.abs(gap) <= 2, `Contact lands right below the header ${at}, off by ${gap}px`);
+      }
       // The next input hands over to the scroll position, which must agree.
       await nav.keyboard.press('Shift');
       await nav.waitForTimeout(100);

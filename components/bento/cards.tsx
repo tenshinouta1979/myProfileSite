@@ -15,9 +15,9 @@ const projectIcons = {
 
 const gameIcons = { skull: Skull, flame: Flame, droplet: Droplet, cards: WalletCards, brush: Brush, swords: Swords, moon: Moon };
 
-export function Section({ id, title, alt = false, children }: { id: string; title: string; alt?: boolean; children: React.ReactNode }) {
+export function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} className={alt ? 'band band-alt' : 'band'} aria-labelledby={`${id}-heading`}>
+    <section id={id} className="band" aria-labelledby={`${id}-heading`}>
       <div className="site-container">
         <h2 id={`${id}-heading`}>{title}</h2>
         {children}

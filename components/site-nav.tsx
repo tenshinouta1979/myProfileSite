@@ -23,8 +23,8 @@ function readSection() {
   const found = homeIds.flatMap((id) => document.getElementById(id) ?? []);
   const end = root.scrollHeight - window.innerHeight;
 
-  // The section in the URL wins while the page rests where its link leads. The last
-  // sections cannot reach the top of the window, so their link stops at the page end.
+  // The section in the URL wins while the page rests where its link leads,
+  // or at the page end if the section is too close to it to reach the top.
   const linked = found.find(({ id }) => `#${id}` === window.location.hash);
   if (linked) {
     const offset = parseFloat(getComputedStyle(root).scrollPaddingTop) + parseFloat(getComputedStyle(linked).scrollMarginTop);
