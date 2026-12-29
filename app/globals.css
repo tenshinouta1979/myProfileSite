@@ -28,9 +28,11 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
 .site-header { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--border); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: var(--header-height); }
 .wordmark { font-weight: 700; }
-.site-nav { display: flex; gap: 24px; }
+.site-nav { display: flex; align-items: center; gap: 24px; }
 .site-nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-size: 16px; font-weight: 500; }
 .site-nav a:hover, .wordmark:hover { color: var(--accent); }
+.site-nav .nav-button { padding-inline: 16px; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); font-weight: 600; }
+.site-nav .nav-button:hover { background: #eff6ff; }
 .site-footer { padding-block: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
 
 .band { padding-block: 96px; }
@@ -38,7 +40,9 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
 .band h2 { margin-bottom: 32px; }
 .lead { font-size: 20px; line-height: 1.6; color: var(--text); }
 .meta { color: var(--muted); font-size: 14px; line-height: 1.5; }
-.profile-title { margin-block: 16px; font-size: 20px; font-weight: 600; line-height: 1.35; }
+.hero-name { color: var(--accent); font-size: 20px; font-weight: 600; line-height: 1.35; }
+.overview h1 { margin-block: 16px 24px; font-size: 64px; }
+.profile-title { margin-top: 24px; font-size: 17px; font-weight: 600; line-height: 1.5; }
 .location { display: flex; gap: 8px; align-items: center; margin-top: 16px; color: var(--muted); font-size: 16px; }
 .location svg { flex: none; }
 .actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 32px; }
@@ -71,7 +75,10 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
 .status-paused { background: #fef3c7; color: #92400e; }
 .status-concept, .status-past { background: #e5e7eb; color: #374151; }
 
-/* Experience: a plain timeline on white, no cards. */
+/* Experience page: a plain timeline on white, no cards. */
+.experience-page { padding-block: 64px 96px; }
+.experience-page h1 { margin-bottom: 24px; }
+.experience-page h2 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -.01em; }
 .strengths { margin-top: 16px; color: var(--muted); font-weight: 600; }
 .signals { display: flex; flex-wrap: wrap; gap: 24px 48px; margin-block: 32px 48px; }
 .signals div { display: flex; flex-direction: column-reverse; }
@@ -89,7 +96,7 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
 .timeline .earlier-roles { gap: 24px; list-style: none; padding-left: 0; }
 .earlier-roles .meta { display: block; }
 .credentials { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-bottom: 48px; padding-top: 32px; border-top: 1px solid var(--border); }
-.credentials h3 { margin-bottom: 8px; }
+.credentials h2 { margin-bottom: 8px; }
 .stack { display: grid; gap: 16px; margin-top: 16px; }
 .stack div { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; }
 .stack dt { font-weight: 600; }
@@ -157,16 +164,19 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
   body { font-size: 16px; }
   h1 { font-size: 34px; }
   h2 { font-size: 26px; }
-  h3, h4 { font-size: 19px; }
-  .lead, .profile-title { font-size: 18px; }
+  h3, h4, .experience-page h2 { font-size: 19px; }
+  .overview h1 { font-size: 42px; }
+  .lead, .hero-name { font-size: 18px; }
+  .profile-title { font-size: 16px; }
   .site-container { width: calc(100% - 32px); }
   .site-header { top: -40px; }
   .header-inner { flex-direction: column; align-items: stretch; gap: 0; }
   .wordmark { display: flex; align-items: center; height: 40px; }
   .site-nav { justify-content: space-between; gap: 8px; height: 48px; overflow-x: auto; }
   .site-nav a { min-height: 48px; font-size: 14px; }
+  .site-nav .nav-button { min-height: 36px; padding-inline: 10px; }
   .band { padding-block: 56px; }
-  .detail-shell { padding-block: 24px 56px; }
+  .detail-shell, .experience-page { padding-block: 24px 56px; }
   .detail-body h2 { font-size: 24px; }
 }
 

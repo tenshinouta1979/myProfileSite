@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Building2, ChevronDown, Download, Gamepad2, Mail, MapPin, Share2, TrendingUp, Trophy, Users, Vote, Workflow } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Building2, ChevronDown, Download, Gamepad2, MapPin, Share2, TrendingUp, Trophy, Users, Vote, Workflow } from 'lucide-react';
 import { availability, earlierRoles, experience, profile, speaking, stack } from '@/data/resume';
 import type { Project } from '@/data/projects';
 import { formatNoteDate, getNotes } from '@/lib/notes';
@@ -25,14 +25,14 @@ export function Overview() {
   return (
     <section id="overview" className="band overview" aria-labelledby="overview-heading">
       <div className="site-container">
-        <h1 id="overview-heading">{profile.name}</h1>
-        <p className="profile-title">{profile.title}</p>
+        <p className="hero-name">{profile.name}</p>
+        <h1 id="overview-heading">{profile.headline}</h1>
         <p className="lead">{profile.tagline}</p>
+        <p className="profile-title">{profile.title}</p>
         <p className="location"><MapPin size={16} aria-hidden="true" />{profile.location}</p>
         <div className="actions">
-          <a href={`mailto:${profile.email}`} className="button button-primary"><Mail size={18} aria-hidden="true" /> Email</a>
-          <a href={profile.resume} download className="button"><Download size={18} aria-hidden="true" /> Resume PDF</a>
-          <a href="#projects" className="button">See projects</a>
+          <a href="#projects" className="button button-primary">See projects</a>
+          <Link href="/experience" className="button">Experience</Link>
         </div>
       </div>
     </section>
@@ -78,6 +78,9 @@ export function Experience() {
     <>
       <p className="lead">{profile.bio}</p>
       <p className="strengths">{profile.strengths.join(', ')}</p>
+      <div className="actions">
+        <a href={profile.resume} download className="button button-primary"><Download size={18} aria-hidden="true" /> Resume PDF</a>
+      </div>
       <dl className="signals">
         {profile.signals.map(({ metric, label }) => <div key={label}><dt>{label}</dt><dd>{metric}</dd></div>)}
       </dl>
@@ -86,7 +89,7 @@ export function Experience() {
           <li key={role.organization}>
             <p className="timeline-dates">{role.dates}</p>
             <div>
-              <h3>{role.title}</h3>
+              <h2>{role.title}</h2>
               <p className="timeline-org">{role.organization}{role.location ? ` · ${role.location}` : ''}</p>
               <p>{role.summary}</p>
               <details>
@@ -99,7 +102,7 @@ export function Experience() {
         <li>
           <p className="timeline-dates">2007 – 2012</p>
           <div>
-            <h3>Earlier roles</h3>
+            <h2>Earlier roles</h2>
             <p>Software, product &amp; quality engineering</p>
             <details>
               <summary>Show earlier roles<ChevronDown size={16} aria-hidden="true" /></summary>
@@ -115,11 +118,11 @@ export function Experience() {
         </li>
       </ol>
       <div className="credentials">
-        <div><h3>Certifications</h3><p>{profile.certifications.join(', ')}</p></div>
-        <div><h3>Training</h3><p>{profile.training.join(', ')}</p></div>
-        <div><h3>Education</h3><p>{profile.education}</p></div>
+        <div><h2>Certifications</h2><p>{profile.certifications.join(', ')}</p></div>
+        <div><h2>Training</h2><p>{profile.training.join(', ')}</p></div>
+        <div><h2>Education</h2><p>{profile.education}</p></div>
       </div>
-      <h3>Tech stack</h3>
+      <h2>Tech stack</h2>
       <dl className="stack">
         {stack.map(({ name, skills }) => <div key={name}><dt>{name}</dt><dd>{skills.join(', ')}</dd></div>)}
       </dl>

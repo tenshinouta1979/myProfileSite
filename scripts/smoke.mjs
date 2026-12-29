@@ -6,7 +6,8 @@ const baseURL = process.env.BASE_URL || 'http://localhost:3000';
 const screenshots = process.env.CAPTURE_SCREENSHOTS === '1';
 const output = 'screenshots-local';
 const routes = [
-  ['home', '/', 'Ryan Lee'],
+  ['home', '/', 'I picture a new world. Then I build.'],
+  ['experience', '/experience', 'Experience'],
   ['project', '/projects/event-driven-ai-rag', 'RAG Pipeline'],
   ['showcase', '/projects/pokermind-pro', 'PokerMind Pro'],
   ['note', '/notes/zero-trust-cross-domain-sso', 'Designing Zero-Trust Cross-Domain SSO for Public Sector Platforms'],
@@ -34,13 +35,24 @@ try {
       await page.evaluate(() => document.fonts.ready);
       if (name === 'home') {
         await page.locator('.pulse-content').getByText('Loading contributions…').waitFor({ state: 'hidden' });
-        assert.equal(await page.getByRole('link', { name: 'Resume PDF' }).getAttribute('download'), '');
+        const hero = page.locator('#overview');
+        await hero.getByText('Ryan Lee', { exact: true }).waitFor();
+        await hero.getByText('Ideas come first. Ai gives them speed. Deep knowledge keeps them standing.', { exact: true }).waitFor();
+        assert.deepEqual(await hero.getByRole('link').evaluateAll((links) => links.map((link) => [link.textContent, link.getAttribute('href')])),
+          [['See projects', '#projects'], ['Experience', '/experience']], 'hero buttons');
+        const headlineIsLargest = await page.evaluate(() => {
+          const size = (el) => parseFloat(getComputedStyle(el).fontSize);
+          const h1 = document.querySelector('h1');
+          return [...document.querySelectorAll('main *')].every((el) => el === h1 || size(el) < size(h1));
+        });
+        assert.ok(headlineIsLargest, 'headline is the largest text');
+        assert.equal(await page.getByRole('link', { name: 'Resume PDF' }).count(), 0, 'resume download is not on home');
         await page.getByText('Technical Lead | DevOps, System Integration, Modernization & Cloud Migration', { exact: true }).waitFor();
         await page.getByRole('link', { name: 'ryanleetech.com', exact: true }).waitFor();
-        await page.getByText('Mar 2025 – Dec 2026', { exact: true }).waitFor();
-        assert.equal(await page.getByText('Solution Architect').count(), 0, 'old title is gone');
-        for (const id of ['overview', 'projects', 'experience', 'notes', 'contact']) {
-          assert.equal(await page.locator(`nav a[href="/#${id}"]`).count(), 1, `menu link to #${id}`);
+        assert.deepEqual(await page.locator('nav a').evaluateAll((links) => links.map((link) => [link.textContent, link.getAttribute('href')])),
+          [['Overview', '/#overview'], ['Projects', '/#projects'], ['Experience', '/experience'], ['Notes', '/#notes'], ['Contact', '/#contact']], 'menu');
+        assert.equal(await page.locator('#experience, .timeline').count(), 0, 'experience is not on home');
+        for (const id of ['overview', 'projects', 'notes', 'contact']) {
           assert.equal(await page.locator(`section#${id}`).count(), 1, `section #${id}`);
         }
         await page.getByRole('heading', { name: 'Speaking & Mentoring', exact: true }).waitFor();
@@ -50,6 +62,15 @@ try {
         await showcase.getByText('In progress · Playable demo', { exact: true }).waitFor();
         assert.equal(await showcase.getByRole('link', { name: 'PokerMind Pro', exact: true }).getAttribute('href'), '/projects/pokermind-pro');
         await checkDemo(showcase);
+      } else if (name === 'experience') {
+        const resume = page.getByRole('link', { name: 'Resume PDF' });
+        assert.equal(await resume.getAttribute('download'), '');
+        assert.equal(await resume.getAttribute('href'), '/resume-ryan-lee.pdf');
+        await page.getByText('Mar 2025 – Dec 2026', { exact: true }).waitFor();
+        await page.getByText('Years in technology', { exact: true }).waitFor();
+        for (const section of ['Earlier roles', 'Certifications', 'Training', 'Education', 'Tech stack']) {
+          await page.getByRole('heading', { name: section, exact: true }).waitFor();
+        }
       } else if (name === 'project') {
         await page.getByRole('img', { name: 'System architecture flow' }).waitFor();
       } else if (name === 'showcase') {
@@ -59,6 +80,7 @@ try {
       } else {
         await page.getByRole('heading', { name: 'Write the identity contract first' }).waitFor();
       }
+      assert.equal(await page.getByText('Solution Architect').count(), 0, `old title is gone from ${path}`);
       const dimensions = await page.evaluate(() => ({ content: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }));
       assert.equal(dimensions.viewport, width, `${device} ${path} viewport width`);
       assert.ok(dimensions.content <= dimensions.viewport, `${device} ${path} overflows horizontally`);
@@ -70,7 +92,7 @@ try {
       assert.deepEqual(smallText, [], `${device} ${path} has text under 14px`);
       assert.deepEqual(errors, [], `${device} ${path} browser errors`);
       if (screenshots) await page.screenshot({ path: `${output}/${name}-${device}.png`, fullPage: true });
-      if (name === 'home') {
+      if (name === 'experience') {
         const ontario = page.locator('.timeline > li').filter({ hasText: 'Government of Ontario' });
         await ontario.getByText('Cross-ministry identity and GIS modernization.').waitFor();
         await ontario.locator('summary').click();

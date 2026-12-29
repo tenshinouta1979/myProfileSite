@@ -1,7 +1,9 @@
 export const profile = {
   name: 'Ryan Lee',
   title: 'Technical Lead | DevOps, System Integration, Modernization & Cloud Migration',
-  tagline: 'I modernize legacy systems, move them to the cloud, and build my own products.',
+  // "Ai" is the intended spelling in hero and identity copy. Official product and certification names keep their own.
+  headline: 'I picture a new world. Then I build.',
+  tagline: 'Ideas come first. Ai gives them speed. Deep knowledge keeps them standing.',
   location: 'Toronto, ON, Canada',
   email: 'ryan_lee@live.com',
   githubUsername: 'tenshinouta1979',

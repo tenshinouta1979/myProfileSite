@@ -1,4 +1,4 @@
-import { Contact, Experience, NoteList, Overview, ProjectCard, Section, Speaking } from '@/components/bento/cards';
+import { Contact, NoteList, Overview, ProjectCard, Section, Speaking } from '@/components/bento/cards';
 import { GithubPulse } from '@/components/bento/github-pulse';
 import { projects } from '@/data/projects';
 
@@ -19,17 +19,14 @@ export default function Home() {
           {others.map((project) => <ProjectCard key={project.slug} project={project} />)}
         </div>
       </Section>
-      <Section id="experience" title="Experience">
-        <Experience />
-      </Section>
-      <Section id="notes" title="Notes" alt>
+      <Section id="notes" title="Notes">
         <NoteList />
         <div className="notes-extra">
           <Speaking />
           <GithubPulse />
         </div>
       </Section>
-      <Section id="contact" title="Contact">
+      <Section id="contact" title="Contact" alt>
         <Contact />
       </Section>
     </main>

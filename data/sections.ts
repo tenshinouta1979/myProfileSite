@@ -1,7 +1,8 @@
+// Main menu. Experience is its own page and is styled as a button.
 export const sections = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'notes', label: 'Notes' },
-  { id: 'contact', label: 'Contact' },
+  { label: 'Overview', href: '/#overview' },
+  { label: 'Projects', href: '/#projects' },
+  { label: 'Experience', href: '/experience', button: true },
+  { label: 'Notes', href: '/#notes' },
+  { label: 'Contact', href: '/#contact' },
 ];

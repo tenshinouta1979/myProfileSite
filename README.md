@@ -26,7 +26,8 @@ In a second shell, install the browser with `npx playwright install chromium` an
 
 ## Update content
 
-- `data/resume.ts`: profile, links, metrics, tech stack, and experience.
+- `data/resume.ts`: profile, links, metrics, tech stack, and experience (shown on `/experience`).
+- `data/sections.ts`: main menu links.
 - `data/projects.ts`: project cards. `in-progress` projects are listed under Active, the rest under Concepts & Past. Add an optional `caseStudy` to give a project its own page at `/projects/<slug>`.
 - `content/notes/*.mdx`: add a lower-case hyphenated filename and front matter with `title`, `description`, `date` (quoted YYYY-MM-DD), and `tag`. Only commit trusted MDX; it is compiled as code.
 - `public/resume-ryan-lee.pdf`: regenerate the public résumé from `data/resume.ts` with `npm run resume:pdf` after installing Chromium as above.

@@ -27,7 +27,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div className="site-container header-inner">
             <Link href="/" className="wordmark">ryanleetech.com</Link>
             <nav className="site-nav" aria-label="Main">
-              {sections.map(({ id, label }) => <Link key={id} href={`/#${id}`}>{label}</Link>)}
+              {sections.map(({ href, label, button }) => <Link key={href} href={href} className={button ? 'nav-button' : undefined}>{label}</Link>)}
             </nav>
           </div>
         </header>
