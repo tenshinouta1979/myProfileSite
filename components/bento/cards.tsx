@@ -1,10 +1,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Brush, Building2, ChevronDown, Download, Droplet, Flame, Gamepad2, MapPin, Moon, Share2, Skull, Swords, TrendingUp, Trophy, Users, Vote, WalletCards, Workflow } from 'lucide-react';
+import { ConnectionMap } from '@/components/bento/connection-map';
+import { connections, hubs } from '@/data/connections';
 import { gamer } from '@/data/games';
 import { availability, earlierRoles, experience, profile, speaking, stack } from '@/data/resume';
 import { projects, statusLabels, type Project } from '@/data/projects';
 import { getLastCommitDate } from '@/lib/github';
+import { buildGraph } from '@/lib/graph';
 import { formatNoteDate, getNotes } from '@/lib/notes';
 import { firstSentence, getUpdates, latestDate, type Update } from '@/lib/updates';
 
@@ -41,6 +44,51 @@ export function Overview() {
         </div>
       </div>
     </section>
+  );
+}
+
+/** The graph on wide screens; the same connections as a grouped list on small ones. */
+export function ProjectMap() {
+  const graph = buildGraph(projects, hubs, connections);
+  const find = (id: string) => graph.nodes.find((node) => node.id === id)!; // buildGraph rejects unknown ids
+  const isHub = (id: string) => find(id).kind !== 'project';
+  const name = (id: string) => {
+    const { href, title } = find(id);
+    return href ? <Link href={href}>{title}</Link> : title;
+  };
+  // Each connection is listed once, under its hub.
+  const groups = hubs.map(({ id }) => ({
+    id,
+    items: connections.flatMap(({ from, to, why }) => {
+      if (from === id) return [{ id: to, why }];
+      return to === id && !isHub(from) ? [{ id: from, why }] : [];
+    }),
+  })).filter(({ items }) => items.length);
+  const direct = connections.filter(({ from, to }) => !isHub(from) && !isHub(to));
+  return (
+    <>
+      <p className="lead">How the ideas, the work and the projects connect.</p>
+      <ConnectionMap graph={graph} />
+      <ul className="status-legend map-key" role="list" aria-label="Map colors">
+        <li className="map-identity">Identity</li>
+        <li className="map-theme">Theme</li>
+        {Object.entries(statusLabels).map(([status, label]) => <li key={status} className={`status-${status}`}>{label}</li>)}
+      </ul>
+      <div className="map-list">
+        {groups.map(({ id, items }) => (
+          <div key={id}>
+            <h3>{name(id)}</h3>
+            <ul role="list">{items.map((item) => <li key={item.id}><strong>{name(item.id)}</strong><span>{item.why}</span></li>)}</ul>
+          </div>
+        ))}
+        {direct.length > 0 && (
+          <div>
+            <h3>Project to project</h3>
+            <ul role="list">{direct.map(({ from, to, why }) => <li key={`${from} ${to}`}><strong>{name(from)} ↔ {name(to)}</strong><span>{why}</span></li>)}</ul>
+          </div>
+        )}
+      </div>
+    </>
   );
 }
 

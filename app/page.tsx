@@ -1,4 +1,4 @@
-import { ActivityFeed, Contact, Gamer, NoteList, Overview, ProjectCard, Section, Speaking, StatusLegend } from '@/components/bento/cards';
+import { ActivityFeed, Contact, Gamer, NoteList, Overview, ProjectCard, ProjectMap, Section, Speaking, StatusLegend } from '@/components/bento/cards';
 import { GithubPulse } from '@/components/bento/github-pulse';
 import { projects } from '@/data/projects';
 
@@ -9,6 +9,9 @@ export default function Home() {
   return (
     <main id="main-content">
       <Overview />
+      <Section id="map" title="Map">
+        <ProjectMap />
+      </Section>
       <Section id="projects" title="Projects" alt>
         <ActivityFeed />
         <StatusLegend />
