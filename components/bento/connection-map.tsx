@@ -56,8 +56,9 @@ export function ConnectionMap({ graph: { nodes, edges } }: { graph: MapGraph }) 
 
   function animate() {
     cancelAnimationFrame(frame.current);
-    let last = performance.now();
+    let last: number | undefined;
     const tick = (now: number) => {
+      last ??= now; // the first frame starts the clock
       // Fixed steps, so the motion has the same speed at any refresh rate.
       for (let steps = 0; now - last >= 16 && steps < 4; steps += 1) {
         advance();
