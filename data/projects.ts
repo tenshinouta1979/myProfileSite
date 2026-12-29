@@ -13,13 +13,13 @@ export type CaseStudy = {
 export type Project = {
   slug: string;
   title: string;
-  titleKo?: string;
   status: 'in-progress' | 'paused' | 'concept' | 'past'; // in-progress is listed under Active
   badge: string;
   icon: 'workflow' | 'chart' | 'founder' | 'gamepad' | 'company' | 'share' | 'vote' | 'people';
   summary: string;
   cover?: string;
   demoHref?: string;
+  repo?: string; // public GitHub repository as owner/name; shows its last commit date
   // Only projects with a case study get a page at /projects/<slug>.
   caseStudy?: CaseStudy;
 };
@@ -34,6 +34,7 @@ export const projects: Project[] = [
     summary: 'Learn poker by playing. Steam debut planned Apr 2027.',
     cover: '/games/pokermindpro/icons/Icon-512.png',
     demoHref: '/games/pokermindpro/',
+    repo: 'tenshinouta1979/PlayPokerLikeAPro',
     caseStudy: {
       category: 'Interactive Showcase',
       description: 'An interactive Hold’em trainer that classifies starting hands and gives beginners plain-language feedback on each decision. It also includes a Blackjack card-counting trainer.',
@@ -57,8 +58,8 @@ export const projects: Project[] = [
     summary: 'Run an incorporated company in one place. Payments in progress.',
   },
   {
-    slug: 'wyts',
-    title: 'WYTS',
+    slug: 'trading-strategy-sns',
+    title: 'Trading Strategy SNS',
     status: 'in-progress',
     badge: 'In progress',
     icon: 'share',
@@ -73,17 +74,16 @@ export const projects: Project[] = [
     summary: 'A trading bot project, currently paused.',
   },
   {
-    slug: 'vox-populi',
-    title: 'Vox Populi',
-    titleKo: '공론',
+    slug: 'crowd-adjudication',
+    title: 'Crowd Adjudication',
     status: 'concept',
     badge: 'Concept',
     icon: 'vote',
     summary: 'Crowd adjudication for challenges and bets. Concept.',
   },
   {
-    slug: 'still-formidable',
-    title: 'Still Formidable',
+    slug: 'senior-expert-network',
+    title: 'Senior Expert Network',
     status: 'concept',
     badge: 'Concept',
     icon: 'people',

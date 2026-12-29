@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { projects } from '../data/projects.ts';
+import { parseUpdates } from '../lib/updates.ts';
 
 const baseURL = process.env.BASE_URL || 'http://localhost:3000';
 const screenshots = process.env.CAPTURE_SCREENSHOTS === '1';
@@ -13,6 +15,39 @@ const routes = [
   ['note', '/notes/zero-trust-cross-domain-sso', 'Designing Zero-Trust Cross-Domain SSO for Public Sector Platforms'],
 ];
 if (screenshots) await mkdir(output, { recursive: true });
+
+const source = await readFile('content/updates.md', 'utf8');
+const updates = parseUpdates(source);
+const documented = [...source.split('-->')[0].matchAll(/^- (\S+)/gm)].map((match) => match[1]);
+assert.deepEqual(documented, projects.map(({ slug }) => slug), 'content/updates.md lists every valid slug');
+
+const icon = 'games/pokermindpro/icons/Icon-512.png';
+assert.deepEqual(
+  parseUpdates(`## 2026-01-01 | rag\r\nimage: /${icon}\r\nOne.\r\nlink: https://example.com/a\r\nTwo.\n## 2026-01-02 | companyhq\nNewer.\n`),
+  [
+    { date: '2026-01-02', slug: 'companyhq', body: 'Newer.' },
+    { date: '2026-01-01', slug: 'event-driven-ai-rag', body: 'One. Two.', image: `/${icon}`, link: 'https://example.com/a' },
+  ], 'updates parse, alias and sort');
+for (const [entry, reason] of [
+  ['## 2026-02-30 | companyhq\nText', /invalid date/],
+  ['## 2026-01-01 | unknown\nText', /unknown project slug/],
+  ['## 2026-01-01 companyhq\nText', /heading must be/],
+  ['## 2026-01-01 | companyhq\nlink: https://example.com', /no text/],
+  ['## 2026-01-01 | companyhq\nText\nlink: javascript:alert(1)', /link must start/],
+  ['## 2026-01-01 | companyhq\nText\nimage: /missing.png', /image not found/],
+  ['## 2026-01-01 | companyhq\nText\nimage: /../outside.png', /image must be/],
+  ['## 2026-01-01 | companyhq\nText\nimage: /games/pokermindpro/icons/brand.svg', /image must be/],
+]) assert.throws(() => parseUpdates(entry), reason);
+console.log('PASS updates parser: valid entries, alias, ordering and rejected entries');
+
+const formatDate = (date) => new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(date));
+
+// The date is omitted when GitHub was unreachable at build time.
+async function checkLastCommit(container) {
+  const commit = container.locator('.last-commit');
+  if (await commit.count()) assert.match(await commit.textContent(), /^Last commit [A-Z][a-z]{2} \d{1,2}, \d{4}$/);
+  else console.log('NOTE last commit date is absent: GitHub was unavailable at build time');
+}
 
 async function checkDemo(container) {
   const demo = container.getByRole('link', { name: 'Launch Demo (opens in a new tab)', exact: true });
@@ -62,6 +97,18 @@ try {
         await showcase.getByText('In progress · Playable demo', { exact: true }).waitFor();
         assert.equal(await showcase.getByRole('link', { name: 'PokerMind Pro', exact: true }).getAttribute('href'), '/projects/pokermind-pro');
         await checkDemo(showcase);
+        await checkLastCommit(showcase);
+        // Unregistered projects are listed under descriptive names only.
+        assert.deepEqual(await page.locator('.project-card h4').allTextContents(),
+          ['PokerMind Pro', 'CompanyHQ', 'Trading Strategy SNS', 'Tradebot', 'Crowd Adjudication', 'Senior Expert Network', 'RAG Pipeline', 'DegreeCenter'], 'project names');
+        for (const { slug, title, badge } of projects) {
+          const card = page.getByRole('article').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+          const newest = updates.find((update) => update.slug === slug);
+          assert.equal(await card.locator('.status-badge').textContent(), badge, `${slug} badge`);
+          assert.deepEqual(await card.locator('.updated').allTextContents(), newest ? [`Updated ${formatDate(newest.date)}`] : [], `${slug} updated date`);
+        }
+        await page.locator('#projects').getByRole('heading', { name: 'Latest updates', exact: true }).waitFor();
+        assert.deepEqual(await page.locator('#projects .update-body').allTextContents(), updates.slice(0, 3).map(({ body }) => body), 'latest updates');
       } else if (name === 'experience') {
         const resume = page.getByRole('link', { name: 'Resume PDF' });
         assert.equal(await resume.getAttribute('download'), '');
@@ -77,6 +124,10 @@ try {
         await page.getByRole('img', { name: 'System architecture flow' }).waitFor();
         assert.equal(await page.getByRole('link', { name: 'GitHub repository' }).getAttribute('href'), 'https://github.com/tenshinouta1979/PlayPokerLikeAPro');
         await checkDemo(page);
+        await checkLastCommit(page);
+        await page.getByRole('heading', { name: 'Updates', exact: true }).waitFor();
+        assert.deepEqual(await page.locator('.update-body').allTextContents(),
+          updates.filter(({ slug }) => slug === 'pokermind-pro').map(({ body }) => body), 'project update timeline');
       } else {
         await page.getByRole('heading', { name: 'Write the identity contract first' }).waitFor();
       }

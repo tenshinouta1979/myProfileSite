@@ -1,14 +1,13 @@
 import { profile } from '@/data/resume';
-import type { GithubActivity } from '@/lib/github';
+import { githubApi, githubCache, type GithubActivity } from '@/lib/github';
 
 const username = encodeURIComponent(profile.githubUsername);
-const cache = { revalidate: 3600 };
 const weeks = 13;
 
 export const dynamic = 'force-static';
 
 async function calendar(): Promise<NonNullable<GithubActivity['days']>> {
-  const response = await fetch(`https://github.com/users/${username}/contributions`, { next: cache, signal: AbortSignal.timeout(5000) });
+  const response = await fetch(`https://github.com/users/${username}/contributions`, { next: githubCache, signal: AbortSignal.timeout(5000) });
   if (!response.ok) throw new Error('GitHub contribution calendar unavailable');
   const html = await response.text();
   const levels = new Map<string, number>();
@@ -31,12 +30,7 @@ async function calendar(): Promise<NonNullable<GithubActivity['days']>> {
 }
 
 async function languages(): Promise<NonNullable<GithubActivity['languages']>> {
-  const token = process.env.GITHUB_TOKEN;
-  const response = await fetch(`https://api.github.com/users/${username}/repos?per_page=100&sort=updated`, {
-    headers: { Accept: 'application/vnd.github+json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    next: cache,
-    signal: AbortSignal.timeout(5000),
-  });
+  const response = await githubApi(`/users/${username}/repos?per_page=100&sort=updated`);
   if (!response.ok) throw new Error('GitHub repository languages unavailable');
   const repos: { language: string | null; fork: boolean }[] = await response.json();
   const counts = new Map<string, number>();

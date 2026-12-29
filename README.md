@@ -28,8 +28,9 @@ In a second shell, install the browser with `npx playwright install chromium` an
 
 - `data/resume.ts`: profile, links, metrics, tech stack, and experience (shown on `/experience`).
 - `data/sections.ts`: main menu links.
-- `data/projects.ts`: project cards. `in-progress` projects are listed under Active, the rest under Concepts & Past. Add an optional `caseStudy` to give a project its own page at `/projects/<slug>`.
+- `data/projects.ts`: project cards. `in-progress` projects are listed under Active, the rest under Concepts & Past. An optional `repo` (public `owner/name`) shows the repository's last commit date. Add an optional `caseStudy` to give a project its own page at `/projects/<slug>`.
+- `content/updates.md`: paste a `## YYYY-MM-DD | slug` entry (template and valid slugs are at the top of the file). The newest entry sets the project's "Updated" date, and the three newest appear on the home page. An invalid date, slug, image, or link fails the build.
 - `content/notes/*.mdx`: add a lower-case hyphenated filename and front matter with `title`, `description`, `date` (quoted YYYY-MM-DD), and `tag`. Only commit trusted MDX; it is compiled as code.
 - `public/resume-ryan-lee.pdf`: regenerate the public résumé from `data/resume.ts` with `npm run resume:pdf` after installing Chromium as above.
 
-The GitHub panel reads the public profile calendar and ranks languages by primary language among up to 100 recently updated public, non-fork repositories. The data is fetched at build time into `/api/github.json` (refreshed by the daily scheduled deploy). If GitHub rate-limits or is unreachable, the affected part falls back to a profile link and an unavailable message. An optional build-time `GITHUB_TOKEN` raises the REST limit (CI passes the workflow token); keep it out of source control.
+The GitHub panel reads the public profile calendar and ranks languages by primary language among up to 100 recently updated public, non-fork repositories. The data is fetched at build time into `/api/github.json` (refreshed by the daily scheduled deploy). If GitHub rate-limits or is unreachable, the affected part falls back to a profile link and an unavailable message, and project last commit dates are omitted. An optional build-time `GITHUB_TOKEN` raises the REST limit (CI passes the workflow token); keep it out of source control.

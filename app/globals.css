@@ -75,6 +75,16 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
 .status-paused { background: #fef3c7; color: #92400e; }
 .status-concept, .status-past { background: #e5e7eb; color: #374151; }
 
+/* The updated date is the trust signal, so it stands out more than the commit date. */
+.project-dates { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.project-dates .updated { color: var(--text); font-weight: 600; }
+.update-list { border-left: 2px solid var(--border); }
+.update-list > li { max-width: none; padding: 0 0 24px 24px; }
+.update-list > li:last-child { padding-bottom: 0; }
+.update-list .meta a { color: var(--accent); font-weight: 600; }
+.update-list .update-body { margin-top: 0; }
+.update-list img { width: auto; max-width: 100%; height: auto; max-height: 360px; margin-block: 8px; border: 1px solid var(--border); border-radius: 8px; }
+
 /* Experience page: a plain timeline on white, no cards. */
 .experience-page { padding-block: 64px 96px; }
 .experience-page h1 { margin-bottom: 24px; }

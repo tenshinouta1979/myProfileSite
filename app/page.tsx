@@ -1,11 +1,13 @@
-import { Contact, NoteList, Overview, ProjectCard, Section, Speaking } from '@/components/bento/cards';
+import { Contact, NoteList, Overview, ProjectCard, Section, Speaking, UpdateList } from '@/components/bento/cards';
 import { GithubPulse } from '@/components/bento/github-pulse';
 import { projects } from '@/data/projects';
+import { getUpdates } from '@/lib/updates';
 
 const active = projects.filter(({ status }) => status === 'in-progress');
 const others = projects.filter(({ status }) => status !== 'in-progress');
 
-export default function Home() {
+export default async function Home() {
+  const latest = (await getUpdates()).slice(0, 3);
   return (
     <main id="main-content">
       <Overview />
@@ -18,6 +20,10 @@ export default function Home() {
         <div className="other-projects">
           {others.map((project) => <ProjectCard key={project.slug} project={project} />)}
         </div>
+        {latest.length > 0 && <>
+          <h3 className="group-heading">Latest updates</h3>
+          <UpdateList updates={latest} showProject />
+        </>}
       </Section>
       <Section id="notes" title="Notes">
         <NoteList />

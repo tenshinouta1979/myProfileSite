@@ -2,8 +2,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Building2, ChevronDown, Download, Gamepad2, MapPin, Share2, TrendingUp, Trophy, Users, Vote, Workflow } from 'lucide-react';
 import { availability, earlierRoles, experience, profile, speaking, stack } from '@/data/resume';
-import type { Project } from '@/data/projects';
+import { projects, type Project } from '@/data/projects';
+import { getLastCommitDate } from '@/lib/github';
 import { formatNoteDate, getNotes } from '@/lib/notes';
+import { getUpdates, type Update } from '@/lib/updates';
 
 const projectIcons = {
   workflow: Workflow, chart: TrendingUp, founder: Trophy, gamepad: Gamepad2,
@@ -43,6 +45,40 @@ export function StatusBadge({ project }: { project: Project }) {
   return <span className={`status-badge status-${project.status}`}>{project.badge}</span>;
 }
 
+/** Date of the newest update entry and, for projects with a public repository, of its last commit. */
+export async function ProjectDates({ project }: { project: Project }) {
+  const updated = (await getUpdates()).find(({ slug }) => slug === project.slug)?.date;
+  const committed = project.repo ? await getLastCommitDate(project.repo) : null;
+  if (!updated && !committed) return null;
+  return (
+    <div className="project-dates">
+      {updated && <span className="updated">Updated <time dateTime={updated}>{formatNoteDate(updated)}</time></span>}
+      {committed && <span className="last-commit">Last commit <time dateTime={committed}>{formatNoteDate(committed)}</time></span>}
+    </div>
+  );
+}
+
+export function UpdateList({ updates, showProject = false }: { updates: Update[]; showProject?: boolean }) {
+  return (
+    <ol className="update-list">
+      {updates.map((update, index) => {
+        const project = showProject && projects.find(({ slug }) => slug === update.slug);
+        return (
+          <li key={index}>
+            <p className="meta">
+              <time dateTime={update.date}>{formatNoteDate(update.date)}</time>
+              {project && <> · {project.caseStudy ? <Link href={`/projects/${project.slug}`}>{project.title}</Link> : project.title}</>}
+            </p>
+            <p className="update-body">{update.body}</p>
+            {update.image && <Image src={update.image} alt="" width={640} height={360} unoptimized />}
+            {update.link && <a className="inline-link" href={update.link}>View link<ArrowUpRight size={16} aria-hidden="true" /></a>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 export function DemoLink({ href }: { href: string }) {
   return (
     <a className="button button-primary" href={href} target="_blank" rel="noopener noreferrer">
@@ -62,9 +98,9 @@ export function ProjectCard({ project }: { project: Project }) {
       </div>
       <div className="project-body">
         <StatusBadge project={project} />
+        <ProjectDates project={project} />
         <h4>
           {project.caseStudy ? <Link href={`/projects/${project.slug}`}>{project.title}</Link> : project.title}
-          {project.titleKo && <span lang="ko"> ({project.titleKo})</span>}
         </h4>
         <p>{project.summary}</p>
         {project.demoHref && <DemoLink href={project.demoHref} />}

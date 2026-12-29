@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
 import { Architecture, BackLink } from '@/components/detail';
-import { DemoLink, StatusBadge } from '@/components/bento/cards';
+import { DemoLink, ProjectDates, StatusBadge, UpdateList } from '@/components/bento/cards';
 import { projects } from '@/data/projects';
+import { getUpdates } from '@/lib/updates';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -26,6 +27,7 @@ export default async function ProjectPage({ params }: Props) {
   const project = projects.find((entry) => entry.slug === slug);
   if (!project?.caseStudy) notFound();
   const { caseStudy } = project;
+  const updates = (await getUpdates()).filter((update) => update.slug === slug);
 
   return (
     <main id="main-content" className="site-container detail-shell">
@@ -35,11 +37,13 @@ export default async function ProjectPage({ params }: Props) {
           <p className="meta">Case study · {caseStudy.category}</p>
           <h1>{project.title}</h1>
           <StatusBadge project={project} />
+          <ProjectDates project={project} />
           <p className="lead">{caseStudy.description}</p>
           <p className="meta">{caseStudy.stack.join(', ')}</p>
           {project.demoHref && <DemoLink href={project.demoHref} />}
         </header>
         <div className="detail-body">
+          {updates.length > 0 && <><h2>Updates</h2><UpdateList updates={updates} /></>}
           <h2>Architecture overview</h2>
           <Architecture architecture={caseStudy.architecture} />
           <h2>Context</h2><p>{caseStudy.context}</p>
