@@ -29,6 +29,7 @@ In a second shell, install the browser with `npx playwright install chromium` an
 - `data/resume.ts`: profile, links, metrics, tech stack, and experience (shown on `/experience`).
 - `data/sections.ts`: main menu links.
 - `data/projects.ts`: project cards. `in-progress` projects are listed under Active, the rest under Concepts & Past. An optional `repo` (public `owner/name`) shows the repository's last commit date. Add an optional `caseStudy` to give a project its own page at `/projects/<slug>`.
+- `data/games.ts`: the Gamer section's line and current games. The smoke test checks the list, so update `scripts/smoke.mjs` with it.
 - `content/updates.md`: paste a `## YYYY-MM-DD | slug` entry (template and valid slugs are at the top of the file). The newest entry sets the project's "Updated" date, and the three newest appear on the home page. An invalid date, slug, image, or link fails the build.
 - `content/notes/*.mdx`: add a lower-case hyphenated filename and front matter with `title`, `description`, `date` (quoted YYYY-MM-DD), and `tag`. Only commit trusted MDX; it is compiled as code.
 - `public/resume-ryan-lee.pdf`: regenerate the public résumé from `data/resume.ts` with `npm run resume:pdf` after installing Chromium as above.

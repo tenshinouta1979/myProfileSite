@@ -1,4 +1,4 @@
-import { Contact, NoteList, Overview, ProjectCard, Section, Speaking, UpdateList } from '@/components/bento/cards';
+import { Contact, Gamer, NoteList, Overview, ProjectCard, Section, Speaking, UpdateList } from '@/components/bento/cards';
 import { GithubPulse } from '@/components/bento/github-pulse';
 import { projects } from '@/data/projects';
 import { getUpdates } from '@/lib/updates';
@@ -25,14 +25,17 @@ export default async function Home() {
           <UpdateList updates={latest} showProject />
         </>}
       </Section>
-      <Section id="notes" title="Notes">
+      <Section id="gamer" title="Gamer">
+        <Gamer />
+      </Section>
+      <Section id="notes" title="Notes" alt>
         <NoteList />
         <div className="notes-extra">
           <Speaking />
           <GithubPulse />
         </div>
       </Section>
-      <Section id="contact" title="Contact" alt>
+      <Section id="contact" title="Contact">
         <Contact />
       </Section>
     </main>

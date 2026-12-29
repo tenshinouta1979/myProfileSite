@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Building2, ChevronDown, Download, Gamepad2, MapPin, Share2, TrendingUp, Trophy, Users, Vote, Workflow } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Brush, Building2, ChevronDown, Download, Droplet, Flame, Gamepad2, MapPin, Moon, Share2, Skull, Swords, TrendingUp, Trophy, Users, Vote, WalletCards, Workflow } from 'lucide-react';
+import { gamer } from '@/data/games';
 import { availability, earlierRoles, experience, profile, speaking, stack } from '@/data/resume';
 import { projects, type Project } from '@/data/projects';
 import { getLastCommitDate } from '@/lib/github';
@@ -11,6 +12,8 @@ const projectIcons = {
   workflow: Workflow, chart: TrendingUp, founder: Trophy, gamepad: Gamepad2,
   company: Building2, share: Share2, vote: Vote, people: Users,
 };
+
+const gameIcons = { skull: Skull, flame: Flame, droplet: Droplet, cards: WalletCards, brush: Brush, swords: Swords, moon: Moon };
 
 export function Section({ id, title, alt = false, children }: { id: string; title: string; alt?: boolean; children: React.ReactNode }) {
   return (
@@ -106,6 +109,36 @@ export function ProjectCard({ project }: { project: Project }) {
         {project.demoHref && <DemoLink href={project.demoHref} />}
       </div>
     </article>
+  );
+}
+
+/** Seven current games; the project that grew out of them takes the eighth grid cell. */
+export function Gamer() {
+  const project = projects.find(({ slug }) => slug === 'pokermind-pro');
+  return (
+    <>
+      <p className="lead">{gamer.line}</p>
+      <h3 className="group-heading">Now playing</h3>
+      <div className="game-grid">
+        <ul className="game-list" role="list">
+          {gamer.games.map(({ name, icon, tone }) => {
+            const Icon = gameIcons[icon];
+            return (
+              <li key={name} className="game-card">
+                <span className={`game-art tone-${tone}`}><Icon size={44} strokeWidth={1.5} aria-hidden="true" /></span>
+                <span className="game-name">{name}</span>
+              </li>
+            );
+          })}
+        </ul>
+        {project?.cover && (
+          <Link href={`/projects/${project.slug}`} className="game-card game-origin">
+            <span className="game-art"><Image src={project.cover} alt="" width={72} height={72} unoptimized /></span>
+            <span className="game-name">{project.title} grew out of this <ArrowRight size={16} aria-hidden="true" /></span>
+          </Link>
+        )}
+      </div>
+    </>
   );
 }
 

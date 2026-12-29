@@ -85,6 +85,24 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
 .update-list .update-body { margin-top: 0; }
 .update-list img { width: auto; max-width: 100%; height: auto; max-height: 360px; margin-block: 8px; border: 1px solid var(--border); border-radius: 8px; }
 
+/* Gamer: tinted icon tiles. The list is flattened so all eight tiles share one grid. */
+.game-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.game-list { display: contents; }
+.game-card { display: flex; flex-direction: column; min-width: 0; max-width: none; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+.game-art { display: grid; place-items: center; height: 144px; background: #eff6ff; }
+.game-art img { border-radius: 14px; }
+.game-name { padding: 16px; font-weight: 600; line-height: 1.4; }
+.game-name svg { display: inline; vertical-align: -2px; }
+.game-origin { border-color: var(--accent); color: var(--accent); }
+.game-origin:hover .game-name { text-decoration: underline; }
+.tone-red { background: #fee2e2; color: #991b1b; }
+.tone-amber { background: #fef3c7; color: #92400e; }
+.tone-rose { background: #ffe4e6; color: #be123c; }
+.tone-violet { background: #ede9fe; color: #5b21b6; }
+.tone-blue { background: #dbeafe; color: #1e40af; }
+.tone-green { background: #dcfce7; color: #166534; }
+.tone-slate { background: #e2e8f0; color: #334155; }
+
 /* Experience page: a plain timeline on white, no cards. */
 .experience-page { padding-block: 64px 96px; }
 .experience-page h1 { margin-bottom: 24px; }
@@ -160,6 +178,7 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
 /* Below this width the horizontal diagram would shrink its text under 14px. */
 @media (max-width: 800px) {
   .active-projects, .other-projects, .notes-extra, .credentials { grid-template-columns: minmax(0, 1fr); }
+  .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .active-projects .project-card:first-child { flex-direction: column; }
   .active-projects .project-card:first-child .project-cover { flex: none; border-right: 0; border-bottom: 1px solid var(--border); }
   .active-projects .project-card:first-child .project-body { padding: 24px; }
@@ -182,9 +201,11 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
   .site-header { top: -40px; }
   .header-inner { flex-direction: column; align-items: stretch; gap: 0; }
   .wordmark { display: flex; align-items: center; height: 40px; }
-  .site-nav { justify-content: space-between; gap: 8px; height: 48px; overflow-x: auto; }
+  .site-nav { justify-content: space-between; gap: 4px; height: 48px; overflow-x: auto; }
   .site-nav a { min-height: 48px; font-size: 14px; }
-  .site-nav .nav-button { min-height: 36px; padding-inline: 10px; }
+  .site-nav .nav-button { min-height: 36px; padding-inline: 6px; }
+  .game-art { height: 104px; }
+  .game-name { padding: 12px; }
   .band { padding-block: 56px; }
   .detail-shell, .experience-page { padding-block: 24px 56px; }
   .detail-body h2 { font-size: 24px; }

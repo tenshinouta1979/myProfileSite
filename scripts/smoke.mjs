@@ -85,11 +85,18 @@ try {
         await page.getByText('Technical Lead | DevOps, System Integration, Modernization & Cloud Migration', { exact: true }).waitFor();
         await page.getByRole('link', { name: 'ryanleetech.com', exact: true }).waitFor();
         assert.deepEqual(await page.locator('nav a').evaluateAll((links) => links.map((link) => [link.textContent, link.getAttribute('href')])),
-          [['Overview', '/#overview'], ['Projects', '/#projects'], ['Experience', '/experience'], ['Notes', '/#notes'], ['Contact', '/#contact']], 'menu');
+          [['Overview', '/#overview'], ['Projects', '/#projects'], ['Gamer', '/#gamer'], ['Experience', '/experience'], ['Notes', '/#notes'], ['Contact', '/#contact']], 'menu');
+        assert.ok(await page.locator('.site-nav').evaluate((nav) => nav.scrollWidth <= nav.clientWidth), `${device} menu fits without scrolling`);
         assert.equal(await page.locator('#experience, .timeline').count(), 0, 'experience is not on home');
-        for (const id of ['overview', 'projects', 'notes', 'contact']) {
+        for (const id of ['overview', 'projects', 'gamer', 'notes', 'contact']) {
           assert.equal(await page.locator(`section#${id}`).count(), 1, `section #${id}`);
         }
+        const gamer = page.locator('#gamer');
+        await gamer.getByRole('heading', { level: 2, name: 'Gamer', exact: true }).waitFor();
+        await gamer.getByText('Experience is where I worked. Gamer is who I chose to be.', { exact: true }).waitFor();
+        assert.deepEqual(await gamer.getByRole('listitem').allTextContents(),
+          ['Path of Exile 1', 'Path of Exile 2', 'Code Vein II', 'Slay the Spire 2', 'Clair Obscur: Expedition 33', 'No Rest for the Wicked', 'PRAGMATA'], 'current games');
+        assert.equal(await gamer.getByRole('link', { name: 'PokerMind Pro grew out of this' }).getAttribute('href'), '/projects/pokermind-pro');
         await page.getByRole('heading', { name: 'Speaking & Mentoring', exact: true }).waitFor();
         assert.equal(await page.getByRole('link', { name: 'Email Ryan' }).getAttribute('href'), 'mailto:ryan_lee@live.com');
         assert.match(await page.getByRole('link', { name: 'Ryan Lee Space (Notion)' }).getAttribute('href'), /^https:\/\/[^/]+\.notion\.site\//);
