@@ -1,180 +1,307 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDownRight, ArrowRight, ArrowUpRight, BookOpen, BriefcaseBusiness, ChevronDown, Gamepad2, GraduationCap, Layers3, MapPin, Medal, Mic, Network, Radio, TrendingUp, Trophy, Workflow } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Brush, Building2, ChevronDown, Download, Droplet, Flame, Gamepad2, MapPin, Moon, Share2, Skull, Swords, TrendingUp, Trophy, Users, Vote, WalletCards, Workflow } from 'lucide-react';
+import { ConnectionMap } from '@/components/bento/connection-map';
+import { connections, hubs } from '@/data/connections';
+import { gamer } from '@/data/games';
 import { availability, earlierRoles, experience, profile, speaking, stack } from '@/data/resume';
-import type { Project } from '@/data/projects';
+import { projects, statusLabels, type Project } from '@/data/projects';
+import { getLastCommitDate } from '@/lib/github';
+import { buildGraph } from '@/lib/graph';
 import { formatNoteDate, getNotes } from '@/lib/notes';
+import { firstSentence, getUpdates, latestDate, type Update } from '@/lib/updates';
 
-export const projectIcons = { workflow: Workflow, chart: TrendingUp, founder: Trophy, gamepad: Gamepad2 };
+const projectIcons = {
+  workflow: Workflow, chart: TrendingUp, founder: Trophy, gamepad: Gamepad2,
+  company: Building2, share: Share2, vote: Vote, people: Users,
+};
 
-function Badges({ values }: { values: string[] }) {
-  return <ul className="badges">{values.map((value) => <li key={value}>{value}</li>)}</ul>;
-}
+const gameIcons = { skull: Skull, flame: Flame, droplet: Droplet, cards: WalletCards, brush: Brush, swords: Swords, moon: Moon };
 
-function SignalArt() {
+export function Section({ id, title, alt = false, children }: { id: string; title: string; alt?: boolean; children: React.ReactNode }) {
   return (
-    <svg className="signal-art" viewBox="0 0 300 280" fill="none" aria-hidden="true">
-      <defs>
-        <pattern id="signal-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" stroke="#263633" strokeWidth=".6" /></pattern>
-        <radialGradient id="signal-fade"><stop offset=".3" stopColor="white" /><stop offset="1" stopColor="black" /></radialGradient>
-        <mask id="signal-mask"><rect width="300" height="280" fill="url(#signal-fade)" /></mask>
-      </defs>
-      <rect width="300" height="280" fill="url(#signal-grid)" mask="url(#signal-mask)" />
-      <g stroke="#3a6355">
-        <circle cx="150" cy="140" r="87" strokeDasharray="3 5" /><circle cx="150" cy="140" r="66" />
-        <circle cx="150" cy="140" r="44" strokeDasharray="2 6" /><path d="M150 36v208M46 140h208" opacity=".55" />
-      </g>
-      <path d="M150 53v87l82-30A87 87 0 0 0 150 53Z" fill="#10B981" fillOpacity=".15" />
-      <path d="m150 140 82-30" stroke="#10B981" strokeWidth="1.5" />
-      <circle cx="150" cy="140" r="11" fill="#10B981" fillOpacity=".14" /><circle cx="150" cy="140" r="4" fill="#44e2aa" />
-      <circle cx="232" cy="110" r="3" fill="#44e2aa" /><circle cx="104" cy="188" r="3" fill="#10B981" />
-      <path d="M52 71h15m-7.5-7.5v15M235 204h15m-7.5-7.5v15" stroke="#637670" />
-    </svg>
+    <section id={id} className={alt ? 'band band-alt' : 'band'} aria-labelledby={`${id}-heading`}>
+      <div className="site-container">
+        <h2 id={`${id}-heading`}>{title}</h2>
+        {children}
+      </div>
+    </section>
   );
 }
 
 export function Overview() {
   return (
-    <section id="overview" className="bento-card overview span-3" aria-labelledby="overview-heading">
-      <SignalArt />
-      <div className="overview-content">
-        <p className="eyebrow accent"><Radio size={15} aria-hidden="true" /> Executive overview</p>
-        <h2 id="overview-heading">Modernizing platforms.<br /><span>Making identity secure.</span></h2>
-        <p className="section-copy">{profile.bio}</p>
-        <Badges values={profile.strengths} />
+    <section id="overview" className="band overview" aria-labelledby="overview-heading">
+      <div className="site-container">
+        <p className="hero-name">{profile.name}</p>
+        <h1 id="overview-heading">{profile.headline}</h1>
+        <p className="lead">{profile.tagline}</p>
+        <p className="profile-title">{profile.title}</p>
+        <p className="location"><MapPin size={16} aria-hidden="true" />{profile.location}</p>
+        <div className="actions">
+          <a href="#projects" className="button button-primary">See projects</a>
+          <Link href="/experience" className="button">Experience</Link>
+        </div>
       </div>
-      <dl className="signals">
-        {profile.signals.map(({ metric, label }) => <div key={label}><dt>{label}</dt><dd>{metric}</dd></div>)}
-      </dl>
+    </section>
+  );
+}
+
+/** The graph on wide screens; the same connections as a grouped list on small ones. */
+export function ProjectMap() {
+  const graph = buildGraph(projects, hubs, connections);
+  const find = (id: string) => graph.nodes.find((node) => node.id === id)!; // buildGraph rejects unknown ids
+  const isHub = (id: string) => find(id).kind !== 'project';
+  const name = (id: string) => {
+    const { href, title } = find(id);
+    return href ? <Link href={href}>{title}</Link> : title;
+  };
+  // Each connection is listed once, under its hub.
+  const groups = hubs.map(({ id }) => ({
+    id,
+    items: connections.flatMap(({ from, to, why }) => {
+      if (from === id) return [{ id: to, why }];
+      return to === id && !isHub(from) ? [{ id: from, why }] : [];
+    }),
+  })).filter(({ items }) => items.length);
+  const direct = connections.filter(({ from, to }) => !isHub(from) && !isHub(to));
+  return (
+    <>
+      <p className="lead">How the ideas, the work and the projects connect.</p>
+      <ConnectionMap graph={graph} />
+      <ul className="status-legend map-key" role="list" aria-label="Map colors">
+        <li className="map-identity">Identity</li>
+        <li className="map-theme">Theme</li>
+        {Object.entries(statusLabels).map(([status, label]) => <li key={status} className={`status-${status}`}>{label}</li>)}
+      </ul>
+      <div className="map-list">
+        {groups.map(({ id, items }) => (
+          <div key={id}>
+            <h3>{name(id)}</h3>
+            <ul role="list">{items.map((item) => <li key={item.id}><strong>{name(item.id)}</strong><span>{item.why}</span></li>)}</ul>
+          </div>
+        ))}
+        {direct.length > 0 && (
+          <div>
+            <h3>Project to project</h3>
+            <ul role="list">{direct.map(({ from, to, why }) => <li key={`${from} ${to}`}><strong>{name(from)} ↔ {name(to)}</strong><span>{why}</span></li>)}</ul>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+export function StatusBadge({ project }: { project: Project }) {
+  return <span className={`status-badge status-${project.status}`}>{project.badge}</span>;
+}
+
+export function StatusLegend() {
+  return (
+    <ul className="status-legend" role="list" aria-label="Project status colors">
+      {Object.entries(statusLabels).map(([status, label]) => <li key={status} className={`status-${status}`}>{label}</li>)}
+    </ul>
+  );
+}
+
+/** The newer of the latest update entry and, for projects with a public repository, its last commit. */
+export async function UpdatedDate({ project }: { project: Project }) {
+  const entry = (await getUpdates()).find(({ slug }) => slug === project.slug)?.date;
+  const updated = latestDate(entry, project.repo ? await getLastCommitDate(project.repo) : null);
+  if (!updated) return null;
+  return <p className="updated">Updated <time dateTime={updated}>{formatNoteDate(updated)}</time></p>;
+}
+
+export function UpdateList({ updates }: { updates: Update[] }) {
+  return (
+    <ol className="update-list">
+      {updates.map((update, index) => (
+        <li key={index}>
+          <p className="meta"><time dateTime={update.date}>{formatNoteDate(update.date)}</time></p>
+          <p className="update-body">{update.body}</p>
+          {update.image && <Image src={update.image} alt="" width={640} height={360} unoptimized />}
+          {update.link && <a className="inline-link" href={update.link}>View link<ArrowUpRight size={16} aria-hidden="true" /></a>}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** One line per update across all projects; the full entries are on the project pages. */
+export async function ActivityFeed() {
+  const recent = (await getUpdates()).slice(0, 5);
+  if (!recent.length) return null;
+  return (
+    <section className="activity" aria-labelledby="activity-heading">
+      <h3 id="activity-heading">Recent activity</h3>
+      <ol role="list">
+        {recent.map(({ date, slug, body }, index) => {
+          const project = projects.find((entry) => entry.slug === slug)!; // parseUpdates rejects unknown slugs
+          return (
+            <li key={index} className={`status-${project.status}`}>
+              <time dateTime={date}>{formatNoteDate(date)}</time>
+              <Link href={`/projects/${slug}`}>{project.title}</Link>
+              <p>{firstSentence(body)}</p>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }
 
 export function DemoLink({ href }: { href: string }) {
   return (
-    <a className="demo-link" href={href} target="_blank" rel="noopener noreferrer">
-      Launch Demo <ArrowUpRight size={15} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span>
+    <a className="button button-primary" href={href} target="_blank" rel="noopener noreferrer">
+      Launch Demo <ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span>
     </a>
   );
 }
 
 export function ProjectCard({ project }: { project: Project }) {
   const Icon = projectIcons[project.icon];
-  const href = `/projects/${project.slug}`;
-  const className = `bento-card project-card span-2 tone-${project.theme}`;
-  const content = (
-    <>
-      <div className="card-topline">
-        <span className="tile-icon"><Icon size={20} aria-hidden="true" /></span>
-        {project.demoHref ? <span className="live-badge">Live playable</span> : <ArrowUpRight className="out-arrow" size={20} aria-hidden="true" />}
+  return (
+    <article className={`project-card status-${project.status}`}>
+      <div className="project-cover">
+        {project.cover
+          ? <Image src={project.cover} alt="" width={160} height={160} unoptimized />
+          : <Icon size={36} aria-hidden="true" />}
       </div>
-      <p className="eyebrow tone">{project.category}</p>
-      <h3>{project.demoHref ? <Link href={href}>{project.title}</Link> : project.title}</h3>
-      <p className="section-copy">{project.description}</p>
-      <Badges values={project.stack} />
+      <div className="project-body">
+        <StatusBadge project={project} />
+        <UpdatedDate project={project} />
+        <h4><Link href={`/projects/${project.slug}`}>{project.title}</Link></h4>
+        <p>{project.summary}</p>
+        {project.demoHref && <DemoLink href={project.demoHref} />}
+      </div>
+    </article>
+  );
+}
+
+/** Seven current games; the project that grew out of them takes the eighth grid cell. */
+export function Gamer() {
+  const project = projects.find(({ slug }) => slug === 'pokermind-pro');
+  return (
+    <>
+      <p className="lead">{gamer.line}</p>
+      <h3 className="group-heading">Now playing</h3>
+      <div className="game-grid">
+        <ul className="game-list" role="list">
+          {gamer.games.map(({ name, icon, tone }) => {
+            const Icon = gameIcons[icon];
+            return (
+              <li key={name} className="game-card">
+                <span className={`game-art tone-${tone}`}><Icon size={44} strokeWidth={1.5} aria-hidden="true" /></span>
+                <span className="game-name">{name}</span>
+              </li>
+            );
+          })}
+        </ul>
+        {project?.cover && (
+          <Link href={`/projects/${project.slug}`} className="game-card game-origin">
+            <span className="game-art"><Image src={project.cover} alt="" width={72} height={72} unoptimized /></span>
+            <span className="game-name">{project.title} grew out of this <ArrowRight size={16} aria-hidden="true" /></span>
+          </Link>
+        )}
+      </div>
     </>
   );
-  return project.demoHref ? (
-    <article className={className}>
-      {content}
-      <DemoLink href={project.demoHref} />
-    </article>
-  ) : (
-    <Link href={href} className={className}>{content}</Link>
-  );
 }
 
-export function StackCard() {
+export function Experience() {
   return (
-    <section className="bento-card stack-card" aria-labelledby="stack-heading">
-      <p className="eyebrow"><Layers3 size={16} aria-hidden="true" /> Technical toolkit</p>
-      <h3 id="stack-heading">Tech stack matrix</h3>
-      {stack.map(({ name, skills }) => <div className="stack-group" key={name}><h4>{name}</h4><Badges values={skills} /></div>)}
-    </section>
-  );
-}
-
-export function AvailabilityCard() {
-  return (
-    <section className="bento-card profile-extra" aria-labelledby="availability-heading">
-      <p className="eyebrow accent"><BriefcaseBusiness size={16} aria-hidden="true" /> Work with me</p>
-      <h3 id="availability-heading">{availability.title}</h3>
-      <p className="section-copy">{availability.summary}</p>
-      <p className="location"><MapPin size={14} aria-hidden="true" />{availability.location}</p>
-      <div className="contact-links">{availability.links.map(({ href, label }) => (
-        <a key={href} href={href}>{label}<ArrowUpRight size={14} aria-hidden="true" /></a>
-      ))}</div>
-    </section>
-  );
-}
-
-export function SpeakingCard() {
-  return (
-    <section className="bento-card profile-extra" aria-labelledby="speaking-heading">
-      <p className="eyebrow accent"><Mic size={16} aria-hidden="true" /> Knowledge sharing</p>
-      <h3 id="speaking-heading">{speaking.title}</h3>
-      <ul className="speaking-list section-copy">{speaking.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}</ul>
-    </section>
-  );
-}
-
-export function ExperienceCard() {
-  return (
-    <section className="bento-card experience-card span-3" aria-labelledby="timeline-heading">
-      <p className="eyebrow accent"><Network size={16} aria-hidden="true" /> Career timeline</p>
-      <h3 id="timeline-heading">Platforms and teams I’ve led</h3>
-      <div className="timeline">
+    <>
+      <p className="lead">{profile.bio}</p>
+      <p className="strengths">{profile.strengths.join(', ')}</p>
+      <div className="actions">
+        <a href={profile.resume} download className="button button-primary"><Download size={18} aria-hidden="true" /> Resume PDF</a>
+      </div>
+      <dl className="signals">
+        {profile.signals.map(({ metric, label }) => <div key={label}><dt>{label}</dt><dd>{metric}</dd></div>)}
+      </dl>
+      <ol className="timeline">
         {experience.map((role) => (
-          <details key={role.organization}>
-            <summary>
-              <span className="timeline-role"><strong>{role.title}</strong><span>{role.organization}{role.location ? ` · ${role.location}` : ''}</span></span>
-              <span className="mono">{role.dates}</span><ChevronDown size={17} aria-hidden="true" />
-            </summary>
-            <div className="timeline-body"><p>{role.summary}</p><ul>{role.details.map((detail) => <li key={detail}>{detail}</li>)}</ul></div>
-          </details>
+          <li key={role.organization}>
+            <p className="timeline-dates">{role.dates}</p>
+            <div>
+              <h2>{role.title}</h2>
+              <p className="timeline-org">{role.organization}{role.location ? ` · ${role.location}` : ''}</p>
+              <p>{role.summary}</p>
+              <details>
+                <summary>Highlights<span className="sr-only"> from {role.organization}</span><ChevronDown size={16} aria-hidden="true" /></summary>
+                <ul>{role.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>
+              </details>
+            </div>
+          </li>
         ))}
-        <details>
-          <summary><span className="timeline-role"><strong>Earlier roles</strong><span>Software, product & quality engineering</span></span><span className="mono">2007 – 2012</span><ChevronDown size={17} aria-hidden="true" /></summary>
-          <div className="timeline-body">
-            <ul className="earlier-roles">{earlierRoles.map((role) => (
-              <li key={role.organization}>
-                <strong>{role.title} · {role.organization}</strong>
-                <span className="earlier-meta mono">{role.location} · {role.dates}</span>
-                <p>{role.summary}</p>
-              </li>
-            ))}</ul>
+        <li>
+          <p className="timeline-dates">2007 – 2012</p>
+          <div>
+            <h2>Earlier roles</h2>
+            <p>Software, product &amp; quality engineering</p>
+            <details>
+              <summary>Show earlier roles<ChevronDown size={16} aria-hidden="true" /></summary>
+              <ul className="earlier-roles">{earlierRoles.map((role) => (
+                <li key={role.organization}>
+                  <strong>{role.title} · {role.organization}</strong>
+                  <span className="meta">{role.location} · {role.dates}</span>
+                  <p>{role.summary}</p>
+                </li>
+              ))}</ul>
+            </details>
           </div>
-        </details>
-      </div>
+        </li>
+      </ol>
       <div className="credentials">
-        <div><p className="eyebrow"><Medal size={16} aria-hidden="true" /> Certifications</p><Badges values={profile.certifications} /></div>
-        <div><p className="eyebrow"><GraduationCap size={17} aria-hidden="true" /> Education</p><p className="education">{profile.education}</p></div>
+        <div><h2>Certifications</h2><p>{profile.certifications.join(', ')}</p></div>
+        <div><h2>Training</h2><p>{profile.training.join(', ')}</p></div>
+        <div><h2>Education</h2><p>{profile.education}</p></div>
       </div>
-    </section>
+      <h2>Tech stack</h2>
+      <dl className="stack">
+        {stack.map(({ name, skills }) => <div key={name}><dt>{name}</dt><dd>{skills.join(', ')}</dd></div>)}
+      </dl>
+    </>
   );
 }
 
-export async function NotesCard() {
+export async function NoteList() {
   const notes = await getNotes();
   return (
-    <section className="bento-card notes-card span-2" aria-labelledby="notes-heading">
-      <p className="eyebrow accent"><BookOpen size={16} aria-hidden="true" /> Digital garden</p>
-      <h3 id="notes-heading">Field notes</h3>
-      <div className="note-list">
-        {notes.map((note) => (
-          <Link key={note.slug} href={`/notes/${note.slug}`} className="note-preview">
-            <div><div className="eyebrow note-meta"><time dateTime={note.date}>{formatNoteDate(note.date)}</time><span>{note.minutes} min read</span></div><h4>{note.title}</h4><p>{note.description}</p></div>
-            <ArrowRight size={19} aria-hidden="true" />
+    <ul className="note-list">
+      {notes.map((note) => (
+        <li key={note.slug}>
+          <Link href={`/notes/${note.slug}`} className="note-preview">
+            <div>
+              <p className="meta"><time dateTime={note.date}>{formatNoteDate(note.date)}</time> · {note.minutes} min read</p>
+              <h3>{note.title}</h3>
+              <p>{note.description}</p>
+            </div>
+            <ArrowRight size={20} aria-hidden="true" />
           </Link>
-        ))}
-      </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Speaking() {
+  return (
+    <section aria-labelledby="speaking-heading">
+      <h3 id="speaking-heading">{speaking.title}</h3>
+      <ul className="speaking-list">{speaking.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}</ul>
     </section>
   );
 }
 
-export function SectionHeading({ id, number, title, detail }: { id: string; number: string; title: string; detail: string }) {
+export function Contact() {
   return (
-    <div className="section-heading span-3" id={id}>
-      <h2><span className="mono">{number} /</span> {title}</h2><span className="heading-detail mono">{detail}<ArrowDownRight size={15} aria-hidden="true" /></span>
-    </div>
+    <>
+      <p className="lead">{availability.summary}</p>
+      <p className="location"><MapPin size={16} aria-hidden="true" />{availability.location}</p>
+      <div className="contact-links">{availability.links.map(({ href, label }) => (
+        <a key={href} href={href}>{label}<ArrowUpRight size={16} aria-hidden="true" /></a>
+      ))}</div>
+    </>
   );
 }

@@ -1,7 +1,9 @@
 export const profile = {
   name: 'Ryan Lee',
-  title: 'Solution Architect | Cloud, Identity & Platform Engineering',
-  tagline: 'I design resilient cloud platforms, simplify secure access, and help engineering teams deliver and operate them.',
+  title: 'Technical Lead | DevOps, System Integration, Modernization & Cloud Migration',
+  // "Ai" is the intended spelling in hero and identity copy. Official product and certification names keep their own.
+  headline: 'I picture a new world. Then I build.',
+  tagline: 'Ideas come first. Ai gives them speed. Deep knowledge keeps them standing.',
   location: 'Toronto, ON, Canada',
   email: 'ryan_lee@live.com',
   githubUsername: 'tenshinouta1979',
@@ -9,12 +11,15 @@ export const profile = {
   notion: 'https://lovely-pike-409.notion.site/Ryan-Lee-Space-3fb2da87c50d40aebf5007d73ac8ceb8',
   website: 'https://ryanleetech.com',
   resume: '/resume-ryan-lee.pdf',
-  bio: 'I bring 20+ years in technology, including 15+ years in architecture and platform engineering. I help government and enterprise teams modernize Azure and AWS platforms, secure identity across systems, and improve how they deliver software. My hands-on background spans frontend and backend development, database administration, and data engineering.',
-  strengths: ['Platform & Cloud Strategy', 'Enterprise Modernization', 'Zero-Trust & IAM', 'Kubernetes & IaC', 'Engineering Leadership'],
+  // Short version for the site and link previews. The PDF uses resumeSummary.
+  bio: 'I lead DevOps, system integration, and cloud migration for government and enterprise teams. Azure first, with AWS and GCP experience.',
+  resumeSummary: 'Technical Lead with 20+ years in technology, including 15+ years in architecture and platform engineering. I lead DevOps, system integration, secure identity, and cloud migration for government and enterprise teams. Azure first, with AWS and GCP experience. My hands-on background spans frontend and backend development, database administration, and data engineering.',
+  strengths: ['DevOps', 'System Integration', 'Modernization', 'Cloud Migration'],
   education: 'BSc Computer Science · University of Toronto Scarborough',
-  certifications: ['AZ-900', 'AI-900', 'DP-900', 'AWS Cloud Practitioner Essentials'],
+  certifications: ['AZ-900', 'AI-900', 'DP-900'],
+  training: ['AWS Cloud Practitioner Essentials (training)'],
   signals: [
-    { metric: '15+', label: 'Years in architecture & platforms' },
+    { metric: '20+', label: 'Years in technology' },
     { metric: '06+', label: 'Systems federated' },
     { metric: '01', label: 'Company sold' },
   ],
@@ -24,11 +29,13 @@ export const githubProfile = `https://github.com/${profile.githubUsername}`;
 
 export const availability = {
   title: 'Availability',
-  summary: 'Open to Solution Architect and platform engineering roles, as well as consulting engagements.',
+  summary: 'Open to Technical Lead, DevOps, and cloud migration roles, and consulting.',
   location: 'Toronto · Open to relocation',
   links: [
     { label: 'Email Ryan', href: `mailto:${profile.email}` },
     { label: 'Connect on LinkedIn', href: profile.linkedin },
+    { label: 'GitHub', href: githubProfile },
+    { label: 'Ryan Lee Space (Notion)', href: profile.notion },
   ],
 };
 
@@ -42,17 +49,17 @@ export const speaking = {
 };
 
 export const stack = [
-  { name: 'Cloud & Orchestration', skills: ['Azure', 'AWS', 'Kubernetes', 'Docker', 'Terraform/IaC', 'Linux', 'Jenkins', 'CI/CD'] },
+  { name: 'Cloud & Orchestration', skills: ['Azure', 'AWS', 'GCP', 'Kubernetes', 'Docker', 'Terraform/IaC', 'Linux', 'Jenkins', 'CI/CD'] },
   { name: 'Identity & Security', skills: ['IAM', 'OAuth', 'SAML', 'Entra ID', 'SecOps'] },
   { name: 'Languages & Data', skills: ['Python', 'Node.js', 'JavaScript', 'React Native', 'C#/.NET', 'SQL', 'MySQL', 'MS SQL Server', 'Supabase'] },
-  { name: 'AI & Automation', skills: ['n8n', 'RAG Pipelines', 'MCP', 'LLM Integration'] },
+  { name: 'AI & Automation', skills: ['n8n', 'RAG Pipelines', 'MCP', 'LLM Integration', 'Multi-Ai collaboration design and operation'] },
 ];
 
 export const experience = [
   {
     title: 'Lead System Integrator',
     organization: 'Government of Ontario',
-    dates: 'Mar 2025 – Present',
+    dates: 'Mar 2025 – Dec 2026',
     summary: 'Cross-ministry identity and GIS modernization.',
     details: [
       'Shaped a multi-year GIS modernization roadmap, balancing platform risk with iterative delivery.',

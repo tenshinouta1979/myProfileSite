@@ -9,12 +9,11 @@
     "start": "wrangler pages dev out --port 3000",
     "deploy": "wrangler pages deploy out --project-name=myprofilesite",
     "lint": "eslint .",
-    "test:smoke": "node scripts/smoke.mjs",
+    "test:smoke": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/smoke.mjs",
     "resume:pdf": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/resume-pdf.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.0",
-    "@fontsource-variable/jetbrains-mono": "^5.2.0",
     "gray-matter": "^4.0.3",
     "lucide-react": "^0.577.0",
     "next": "^16.4.6",
