@@ -167,6 +167,37 @@ async function checkMap(page, device) {
   await page.mouse.move(0, 0);
 }
 
+// Exactly one menu link is active, and it is the only one that looks different.
+async function checkActive(page, label, context) {
+  const read = () => page.locator('.site-nav a').evaluateAll((links) => {
+    const look = (el) => { const { color, borderBottomColor, backgroundColor } = getComputedStyle(el); return [color, borderBottomColor, backgroundColor].join(); };
+    const looks = links.map(look);
+    return {
+      current: links.filter((el) => el.hasAttribute('aria-current')).map((el) => el.textContent),
+      distinct: links.filter((_, index) => looks.filter((other) => other === looks[index]).length === 1).map((el) => el.textContent),
+    };
+  });
+  const expected = { current: [label], distinct: [label] };
+  await page.mouse.move(0, 0); // hovering also colors a link
+  let actual;
+  for (let attempt = 0; attempt < 30; attempt += 1) {
+    actual = await read();
+    if (JSON.stringify(actual) === JSON.stringify(expected)) return;
+    await page.waitForTimeout(100);
+  }
+  assert.deepEqual(actual, expected, `active menu link ${context}`);
+}
+
+// Waits until the page has stopped scrolling.
+async function settle(page) {
+  for (let last = -1, same = 0; same < 4;) {
+    await page.waitForTimeout(75);
+    const now = await page.evaluate(() => window.scrollY);
+    same = now === last ? same + 1 : 0;
+    last = now;
+  }
+}
+
 async function checkDemo(container) {
   const demo = container.getByRole('link', { name: 'Launch Demo (opens in a new tab)', exact: true });
   assert.equal(await demo.getAttribute('href'), '/games/pokermindpro/');
@@ -316,6 +347,59 @@ try {
   }
   console.log('PASS map: clicks open pages and sections, and the graph works on tablet widths');
   await map.close();
+
+  // 1800px is tall enough for Notes and Contact to share the last screen.
+  for (const [width, height] of [[1440, 1000], [1440, 1800], [390, 844]]) {
+    const nav = await browser.newPage({ baseURL, viewport: { width, height } });
+    const at = `at ${width}x${height}`;
+    const link = (label) => nav.locator('.site-nav').getByRole('link', { name: label, exact: true });
+    await nav.goto('/');
+    await checkActive(nav, 'Overview', `on load ${at}`);
+    for (const label of ['Contact', 'Notes', 'Gamer', 'Projects', 'Map', 'Contact']) {
+      await link(label).click();
+      await settle(nav);
+      await checkActive(nav, label, `after clicking ${label} ${at}`);
+      // The next input hands over to the scroll position, which must agree.
+      await nav.keyboard.press('Shift');
+      await nav.waitForTimeout(100);
+      await checkActive(nav, label, `after clicking ${label} and pressing a key ${at}`);
+    }
+    // While scrolling to a clicked section, the ones passed on the way stay inactive.
+    await link('Map').click();
+    await settle(nav);
+    await nav.evaluate(() => {
+      window.seen = new Set();
+      const watch = () => { window.seen.add(document.querySelector('.site-nav [aria-current]')?.textContent); requestAnimationFrame(watch); };
+      watch();
+    });
+    await link('Contact').click();
+    await settle(nav);
+    assert.deepEqual(await nav.evaluate(() => [...window.seen]), ['Map', 'Contact'], `no other link lights up on the way ${at}`);
+
+    await nav.goto('/');
+    for (const [id, label] of [['projects', 'Projects'], ['gamer', 'Gamer']]) {
+      await nav.evaluate((target) => window.scrollTo({ top: document.getElementById(target).offsetTop, behavior: 'instant' }), id);
+      await checkActive(nav, label, `after scrolling to ${label} ${at}`);
+    }
+    await nav.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await checkActive(nav, 'Contact', `at the page end ${at}`);
+    await nav.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await checkActive(nav, 'Overview', `back at the top ${at}`);
+
+    await link('Experience').click();
+    await nav.waitForURL('**/experience');
+    await checkActive(nav, 'Experience', `on /experience ${at}`);
+    await link('Contact').click();
+    await nav.waitForURL('**/#contact');
+    await settle(nav);
+    await checkActive(nav, 'Contact', `from /experience to Contact ${at}`);
+    for (const [path, label] of [['/projects/pokermind-pro', 'Projects'], ['/notes/zero-trust-cross-domain-sso', 'Notes']]) {
+      await nav.goto(path);
+      await checkActive(nav, label, `on ${path} ${at}`);
+    }
+    await nav.close();
+  }
+  console.log('PASS menu: only the clicked or visible section is active, including Contact at the page end');
 
   const page = await browser.newPage({ baseURL });
   await page.route('**/api/github.json', (route) => route.fulfill({ status: 503 }));

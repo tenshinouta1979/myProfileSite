@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import '@fontsource-variable/inter';
+import { SiteNav } from '@/components/site-nav';
 import { profile } from '@/data/resume';
-import { sections } from '@/data/sections';
 import { getRevisions } from '@/lib/revisions';
 import './globals.css';
 
@@ -28,9 +28,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <header className="site-header">
           <div className="site-container header-inner">
             <Link href="/" className="wordmark">ryanleetech.com</Link>
-            <nav className="site-nav" aria-label="Main">
-              {sections.map(({ href, label, button }) => <Link key={href} href={href} className={button ? 'nav-button' : undefined}>{label}</Link>)}
-            </nav>
+            <SiteNav />
           </div>
         </header>
         {children}

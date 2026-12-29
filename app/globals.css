@@ -29,10 +29,9 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: var(--header-height); }
 .wordmark { font-weight: 700; }
 .site-nav { display: flex; align-items: center; gap: 24px; }
-.site-nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-size: 16px; font-weight: 500; }
+.site-nav a { display: inline-flex; align-items: center; min-height: 44px; border-block: 3px solid transparent; color: var(--muted); font-size: 16px; font-weight: 500; }
 .site-nav a:hover, .wordmark:hover { color: var(--accent); }
-.site-nav .nav-button { padding-inline: 16px; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); font-weight: 600; }
-.site-nav .nav-button:hover { background: #eff6ff; }
+.site-nav a[aria-current] { border-bottom-color: currentColor; color: var(--accent); }
 .site-footer { padding-block: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
 .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; }
 .site-footer a { display: inline-flex; align-items: center; min-height: 44px; }
@@ -269,7 +268,6 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
   .site-nav { justify-content: space-between; gap: 4px; height: 48px; overflow-x: auto; }
   .site-nav a { min-height: 48px; font-size: 14px; }
   .site-nav a[href="/#overview"] { display: none; } /* makes room for Map; the site name links to the same place */
-  .site-nav .nav-button { min-height: 36px; padding-inline: 6px; }
   .game-art { height: 104px; }
   .game-name { padding: 12px; }
   .activity { padding: 16px; }
