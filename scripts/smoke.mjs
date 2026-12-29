@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
-import { connections, hubs } from '../data/connections.ts';
 import { projects, statusLabels } from '../data/projects.ts';
-import { buildGraph } from '../lib/graph.ts';
 import { parseRevisions } from '../lib/revisions.ts';
 import { firstSentence, latestDate, parseUpdates } from '../lib/updates.ts';
 
@@ -81,20 +79,6 @@ assert.equal(latestDate(undefined, null), undefined, 'no date');
 assert.equal(firstSentence('Version 1.5 is out. More soon.'), 'Version 1.5 is out.');
 console.log('PASS updated date and first sentence');
 
-const graph = buildGraph(projects, hubs, connections);
-assert.deepEqual(graph, buildGraph(projects, hubs, connections), 'map layout is the same on every build');
-assert.deepEqual(graph.nodes.filter(({ id }) => !connections.some(({ from, to }) => from === id || to === id)).map(({ id }) => id), [], 'every map node is connected');
-for (const pair of [
-  ['gamer', 'pokermind-pro'], ['trading-strategy-sns', 'tradebot'], ['crowd-adjudication', 'senior-expert-network'],
-  ['ai', 'event-driven-ai-rag'], ['ai', 'trading-strategy-sns'], ['ai', 'pokermind-pro'], ['experience', 'companyhq'], ['experience', 'degreecenter'],
-]) assert.ok(connections.some(({ from, to }) => pair.includes(from) && pair.includes(to)), `map connects ${pair.join(' and ')}`);
-for (const [edges, reason] of [
-  [[{ from: 'ai', to: 'missing', why: '' }], /unknown id: missing/],
-  [[{ from: 'ai', to: 'ai', why: '' }], /connected to itself/],
-  [[{ from: 'ai', to: 'gamer', why: '' }, { from: 'gamer', to: 'ai', why: '' }], /connected twice/],
-]) assert.throws(() => buildGraph(projects, hubs, edges), reason);
-console.log('PASS map data: stable layout, required connections and rejected entries');
-
 const formatDate = (date) => new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(date));
 
 // With a repository, the last commit seen at build time may be newer than the newest entry.
@@ -106,65 +90,6 @@ async function checkUpdated(container, { slug, repo }) {
   assert.equal(await label.textContent(), `Updated ${formatDate(date)}`, `${slug} updated label`);
   if (repo) assert.ok(!entry || date >= entry, `${slug} updated date is not older than its newest entry`);
   else assert.equal(date, entry, `${slug} updated date`);
-}
-
-async function checkMap(page, device) {
-  const map = page.locator('#map');
-  await map.getByRole('heading', { level: 2, name: 'Map', exact: true }).waitFor();
-  if (device === 'mobile') {
-    assert.equal(await map.locator('.map-graph').isVisible(), false, 'no graph on mobile');
-    assert.ok(await map.locator('.map-list').isVisible(), 'map list is visible on mobile');
-    assert.deepEqual((await map.locator('.map-list li > span').allTextContents()).sort(), connections.map(({ why }) => why).sort(), 'each connection is listed once');
-    return;
-  }
-  assert.equal(await map.locator('.map-list').isVisible(), false, 'no map list on desktop');
-  assert.deepEqual(await map.locator('.map-node').evaluateAll((all) => all.map((node) => [node.dataset.node, node.querySelector('.map-label').textContent, node.getAttribute('href')])),
-    graph.nodes.map(({ id, title, href }) => [id, title, href ?? null]), 'map nodes and links');
-  assert.equal(await map.locator('line').count(), connections.length, 'one line per connection');
-  const collisions = await map.locator('.map-stage').evaluate((stage) => {
-    const outer = stage.getBoundingClientRect();
-    const boxes = [...stage.querySelectorAll('.map-node')].map((node) => [node.dataset.node, node.getBoundingClientRect()]);
-    return boxes.flatMap(([id, a], index) => [
-      ...(a.left < outer.left || a.right > outer.right || a.top < outer.top || a.bottom > outer.bottom ? [`${id} is outside`] : []),
-      ...boxes.slice(index + 1).filter(([, b]) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom).map(([other]) => `${id} overlaps ${other}`),
-    ]);
-  });
-  assert.deepEqual(collisions, [], 'map nodes are readable');
-
-  const node = (id) => map.locator(`[data-node="${id}"]`);
-  const lit = () => map.locator('.map-node.is-lit').evaluateAll((all) => all.map(({ dataset }) => dataset.node).sort());
-  const around = (id) => [...new Set(connections.filter(({ from, to }) => from === id || to === id).flatMap(({ from, to }) => [from, to]))].sort();
-  await node('pokermind-pro').hover();
-  await map.locator('.map-panel').getByText('Grew out of playing games').waitFor();
-  assert.deepEqual(await lit(), around('pokermind-pro'), 'hover highlights neighbors');
-  assert.equal(await map.locator('line.is-lit').count(), around('pokermind-pro').length - 1, 'hover highlights connections');
-  if (screenshots) await map.screenshot({ path: `${output}/map-${page.viewportSize().width}.png` });
-  await page.mouse.move(0, 0);
-  await map.locator('.map-hint').waitFor();
-  assert.deepEqual(await lit(), [], 'highlight clears');
-  await node('trust').focus();
-  assert.deepEqual(await lit(), around('trust'), 'keyboard focus highlights neighbors');
-  await node('trust').blur();
-
-  // Dragging pulls neighbors along, does not open the page, and springs back.
-  const place = (id) => node(id).evaluate(({ style }) => [style.left, style.top]);
-  const [home, neighborHome] = [await place('tradebot'), await place('trading-strategy-sns')];
-  await map.locator('.map-stage').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  const dot = await node('tradebot').locator('.map-dot').boundingBox();
-  const stage = await map.locator('.map-stage').boundingBox();
-  await page.mouse.move(dot.x + dot.width / 2, dot.y + dot.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(stage.x + stage.width / 2, stage.y + stage.height / 2, { steps: 8 });
-  await page.waitForTimeout(300);
-  assert.notDeepEqual(await place('tradebot'), home, 'node follows the pointer');
-  assert.notDeepEqual(await place('trading-strategy-sns'), neighborHome, 'neighbor is pulled along');
-  await page.mouse.up();
-  await page.waitForFunction(([id, left, top]) => {
-    const { style } = document.querySelector(`[data-node="${id}"]`);
-    return style.left === left && style.top === top;
-  }, ['tradebot', ...home]);
-  assert.equal(new URL(page.url()).pathname, '/', 'dragging does not navigate');
-  await page.mouse.move(0, 0);
 }
 
 // Exactly one menu link is active, and it is the only one that looks different.
@@ -234,13 +159,12 @@ try {
         await page.getByText('Technical Lead | DevOps, System Integration, Modernization & Cloud Migration', { exact: true }).waitFor();
         await page.getByRole('link', { name: 'ryanleetech.com', exact: true }).waitFor();
         assert.deepEqual(await page.locator('nav a').evaluateAll((links) => links.map((link) => [link.textContent, link.getAttribute('href')])),
-          [['Overview', '/#overview'], ['Map', '/#map'],['Projects', '/#projects'], ['Gamer', '/#gamer'], ['Experience', '/experience'], ['Notes', '/#notes'], ['Contact', '/#contact']], 'menu');
+          [['Overview', '/#overview'], ['Projects', '/#projects'], ['Gamer', '/#gamer'], ['Experience', '/experience'], ['Notes', '/#notes'], ['Contact', '/#contact']], 'menu');
         assert.ok(await page.locator('.site-nav').evaluate((nav) => nav.scrollWidth <= nav.clientWidth), `${device} menu fits without scrolling`);
         assert.equal(await page.locator('#experience, .timeline').count(), 0, 'experience is not on home');
-        for (const id of ['overview', 'map', 'projects', 'gamer', 'notes', 'contact']) {
+        for (const id of ['overview', 'projects', 'gamer', 'notes', 'contact']) {
           assert.equal(await page.locator(`section#${id}`).count(), 1, `section #${id}`);
         }
-        await checkMap(page, device);
         const gamer = page.locator('#gamer');
         await gamer.getByRole('heading', { level: 2, name: 'Gamer', exact: true }).waitFor();
         await gamer.getByText('Experience is where I worked. Gamer is who I chose to be.', { exact: true }).waitFor();
@@ -334,20 +258,6 @@ try {
     await page.close();
   }
 
-  const map = await browser.newPage({ baseURL, viewport: { width: 1440, height: 1000 } });
-  for (const [id, path] of [['pokermind-pro', '/projects/pokermind-pro'], ['experience', '/experience'], ['gamer', '/#gamer']]) {
-    await map.goto('/');
-    await map.locator(`[data-node="${id}"]`).click();
-    await map.waitForURL((url) => url.pathname.replace(/(.)\/$/, '$1') + url.hash === path);
-  }
-  for (const width of [820, 1000]) {
-    await map.setViewportSize({ width, height: 900 });
-    await map.goto('/');
-    await checkMap(map, 'desktop');
-  }
-  console.log('PASS map: clicks open pages and sections, and the graph works on tablet widths');
-  await map.close();
-
   // 1800px is tall enough for Notes and Contact to share the last screen.
   for (const [width, height] of [[1440, 1000], [1440, 1800], [390, 844]]) {
     const nav = await browser.newPage({ baseURL, viewport: { width, height } });
@@ -355,7 +265,7 @@ try {
     const link = (label) => nav.locator('.site-nav').getByRole('link', { name: label, exact: true });
     await nav.goto('/');
     await checkActive(nav, 'Overview', `on load ${at}`);
-    for (const label of ['Contact', 'Notes', 'Gamer', 'Projects', 'Map', 'Contact']) {
+    for (const label of ['Contact', 'Notes', 'Gamer', 'Projects', 'Overview', 'Contact']) {
       await link(label).click();
       await settle(nav);
       await checkActive(nav, label, `after clicking ${label} ${at}`);
@@ -365,7 +275,7 @@ try {
       await checkActive(nav, label, `after clicking ${label} and pressing a key ${at}`);
     }
     // While scrolling to a clicked section, the ones passed on the way stay inactive.
-    await link('Map').click();
+    await link('Overview').click();
     await settle(nav);
     await nav.evaluate(() => {
       window.seen = new Set();
@@ -374,7 +284,7 @@ try {
     });
     await link('Contact').click();
     await settle(nav);
-    assert.deepEqual(await nav.evaluate(() => [...window.seen]), ['Map', 'Contact'], `no other link lights up on the way ${at}`);
+    assert.deepEqual(await nav.evaluate(() => [...window.seen]), ['Overview', 'Contact'], `no other link lights up on the way ${at}`);
 
     await nav.goto('/');
     for (const [id, label] of [['projects', 'Projects'], ['gamer', 'Gamer']]) {

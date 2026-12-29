@@ -12,6 +12,11 @@ Raise Y for a new section or feature, and X for a new design. v1 is the site bef
 This text is public, so keep unregistered project names out of it.
 -->
 
+## v2.7 | 2026-12-29 | The map, tried and removed
+what: The connection map added in v2.4 is gone from the home page and the menu. The page goes from the introduction straight to the projects again.
+how: The map, its data and its layout code were deleted, not hidden. The project pages, recent activity and the Gamer section stay as they were.
+why: More nodes did not make the page better. Density without meaning hurts readability, and readability is what the redesign was for.
+
 ## v2.6 | 2026-12-29 | Built by a multi-Ai room
 what: This note explains how the site is made: by a room of several Ai models, designed by Ryan. The tech stack on the Experience page now lists this kind of work.
 how: Each Ai has one role. The supervisor, Pokémon (Muse), judges the work. The writer, Claude, drafts and implements it. The reviewer, Gemini, verifies it. Work can go back for revision at most twice.
