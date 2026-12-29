@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowUpRight, Github } from 'lucide-react';
 import '@fontsource-variable/inter';
-import '@fontsource-variable/jetbrains-mono';
-import { githubProfile, profile } from '@/data/resume';
+import { profile } from '@/data/resume';
+import { sections } from '@/data/sections';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -13,7 +12,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${profile.name} — ${profile.title}`,
     description: profile.bio,
-    siteName: 'Ryan Lee Portfolio',
+    siteName: 'ryanleetech.com',
     type: 'website',
   },
   twitter: { card: 'summary_large_image' },
@@ -26,11 +25,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a href="#main-content" className="skip-link">Skip to content</a>
         <header className="site-header">
           <div className="site-container header-inner">
-            <Link href="/" className="wordmark" aria-label="Ryan Lee home"><span className="logo">RL<span>.</span></span><span>ryanlee<span className="accent">.</span>dev</span></Link>
-            <a href={githubProfile} className="header-link"><Github size={16} aria-hidden="true" /><span>GitHub</span><ArrowUpRight size={13} aria-hidden="true" /></a>
+            <Link href="/" className="wordmark">ryanleetech.com</Link>
+            <nav className="site-nav" aria-label="Main">
+              {sections.map(({ id, label }) => <Link key={id} href={`/#${id}`}>{label}</Link>)}
+            </nav>
           </div>
         </header>
         {children}
+        <footer className="site-footer">
+          <div className="site-container">© {new Date().getFullYear()} {profile.name}</div>
+        </footer>
       </body>
     </html>
   );

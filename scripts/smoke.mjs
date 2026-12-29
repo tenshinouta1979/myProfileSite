@@ -7,7 +7,7 @@ const screenshots = process.env.CAPTURE_SCREENSHOTS === '1';
 const output = 'screenshots-local';
 const routes = [
   ['home', '/', 'Ryan Lee'],
-  ['project', '/projects/event-driven-ai-rag', 'Event-Driven AI & RAG Automation Pipeline'],
+  ['project', '/projects/event-driven-ai-rag', 'RAG Pipeline'],
   ['showcase', '/projects/pokermind-pro', 'PokerMind Pro'],
   ['note', '/notes/zero-trust-cross-domain-sso', 'Designing Zero-Trust Cross-Domain SSO for Public Sector Platforms'],
 ];
@@ -35,12 +35,19 @@ try {
       if (name === 'home') {
         await page.locator('.pulse-content').getByText('Loading contributions…').waitFor({ state: 'hidden' });
         assert.equal(await page.getByRole('link', { name: 'Resume PDF' }).getAttribute('download'), '');
-        await page.getByText('Solution Architect | Cloud, Identity & Platform Engineering', { exact: true }).waitFor();
+        await page.getByText('Technical Lead | DevOps, System Integration, Modernization & Cloud Migration', { exact: true }).waitFor();
+        await page.getByRole('link', { name: 'ryanleetech.com', exact: true }).waitFor();
+        await page.getByText('Mar 2025 – Dec 2026', { exact: true }).waitFor();
+        assert.equal(await page.getByText('Solution Architect').count(), 0, 'old title is gone');
+        for (const id of ['overview', 'projects', 'experience', 'notes', 'contact']) {
+          assert.equal(await page.locator(`nav a[href="/#${id}"]`).count(), 1, `menu link to #${id}`);
+          assert.equal(await page.locator(`section#${id}`).count(), 1, `section #${id}`);
+        }
         await page.getByRole('heading', { name: 'Speaking & Mentoring', exact: true }).waitFor();
         assert.equal(await page.getByRole('link', { name: 'Email Ryan' }).getAttribute('href'), 'mailto:ryan_lee@live.com');
         assert.match(await page.getByRole('link', { name: 'Ryan Lee Space (Notion)' }).getAttribute('href'), /^https:\/\/[^/]+\.notion\.site\//);
         const showcase = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'PokerMind Pro', exact: true }) });
-        await showcase.getByText('Live playable', { exact: true }).waitFor();
+        await showcase.getByText('In progress · Playable demo', { exact: true }).waitFor();
         assert.equal(await showcase.getByRole('link', { name: 'PokerMind Pro', exact: true }).getAttribute('href'), '/projects/pokermind-pro');
         await checkDemo(showcase);
       } else if (name === 'project') {
@@ -55,14 +62,22 @@ try {
       const dimensions = await page.evaluate(() => ({ content: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }));
       assert.equal(dimensions.viewport, width, `${device} ${path} viewport width`);
       assert.ok(dimensions.content <= dimensions.viewport, `${device} ${path} overflows horizontally`);
+      const smallText = await page.evaluate(() => [...document.querySelectorAll('body *')]
+        .filter((el) => el.checkVisibility() && !el.closest('.sr-only, svg'))
+        .filter((el) => [...el.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim()))
+        .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 14)
+        .map((el) => el.textContent.trim().slice(0, 40)));
+      assert.deepEqual(smallText, [], `${device} ${path} has text under 14px`);
       assert.deepEqual(errors, [], `${device} ${path} browser errors`);
       if (screenshots) await page.screenshot({ path: `${output}/${name}-${device}.png`, fullPage: true });
       if (name === 'home') {
-        await page.getByText('Lead System Integrator', { exact: true }).click();
+        const ontario = page.locator('.timeline > li').filter({ hasText: 'Government of Ontario' });
+        await ontario.getByText('Cross-ministry identity and GIS modernization.').waitFor();
+        await ontario.locator('summary').click();
         await page.getByText(/Shaped a multi-year GIS modernization roadmap/).waitFor();
-        await page.getByText('Lead System Integrator', { exact: true }).click();
+        await ontario.locator('summary').click();
         await page.getByText(/Shaped a multi-year GIS modernization roadmap/).waitFor({ state: 'hidden' });
-        await page.getByText('Earlier roles', { exact: true }).click();
+        await page.getByText('Show earlier roles', { exact: true }).click();
         await page.getByText('Jun 2007 – Jun 2010', { exact: false }).waitFor();
       }
       console.log(`PASS ${device} ${path}: 200, content visible, no overflow or console errors`);
@@ -95,6 +110,13 @@ try {
   assert.equal(bootstrap.status(), 200, '/games/pokermindpro/flutter_bootstrap.js');
   console.log('PASS PokerMind Pro: /games/pokermindpro/ is served with its base href');
   await game.close();
+
+  const old = await browser.newContext({ baseURL });
+  const moved = await old.request.get('/projects/ai-trading-market-analysis', { maxRedirects: 0 });
+  assert.equal(moved.status(), 301, 'removed project redirects');
+  assert.ok(moved.headers().location.endsWith('/#projects'), 'removed project redirects to the projects section');
+  console.log('PASS removed AI Trading Agent page redirects to /#projects');
+  await old.close();
 } finally {
   await browser.close();
 }

@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { BookOpen } from 'lucide-react';
 import { MDXRemote } from 'next-mdx-remote/rsc';
 import { BackLink } from '@/components/detail';
 import { formatNoteDate, getNote, getNotes } from '@/lib/notes';
@@ -25,16 +24,16 @@ export default async function NotePage({ params }: Props) {
   const note = await getNote(slug);
   if (!note) notFound();
   return (
-    <main id="main-content" className="site-container detail-shell reader-shell">
+    <main id="main-content" className="site-container detail-shell">
       <BackLink section="notes" />
       <article>
         <header className="detail-hero reader-hero">
-          <p className="eyebrow accent"><BookOpen size={16} aria-hidden="true" /> Engineering notes / {note.tag}</p>
+          <p className="meta">Notes · {note.tag}</p>
           <h1>{note.title}</h1>
-          <p className="detail-description">{note.description}</p>
-          <p className="eyebrow"><time dateTime={note.date}>{formatNoteDate(note.date)}</time><span>·</span><span>{note.minutes} min read</span></p>
+          <p className="lead">{note.description}</p>
+          <p className="meta"><time dateTime={note.date}>{formatNoteDate(note.date)}</time> · {note.minutes} min read</p>
         </header>
-        <div className="detail-body mdx"><MDXRemote source={note.content} /></div>
+        <div className="detail-body"><MDXRemote source={note.content} /></div>
       </article>
     </main>
   );
