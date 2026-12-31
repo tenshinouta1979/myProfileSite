@@ -16,7 +16,7 @@ Valid slugs are the slug values in data/projects.ts (rag also works for event-dr
 Beginner-mode redesign is in progress.
 
 ## 2026-12-29 | companyhq
-Payment module is in progress.
+Development is in progress.
 
 ## 2026-12-29 | trading-strategy-sns
-Concept naming is in progress.
+Concept work is in progress.

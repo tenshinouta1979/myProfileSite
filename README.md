@@ -26,7 +26,7 @@ In a second shell, install the browser with `npx playwright install chromium` an
 
 ## Update content
 
-- `data/resume.ts`: profile, links, metrics, tech stack, and experience (shown on `/experience`).
+- `data/resume.ts`: profile, links, work style, metrics, tech stack, and experience (the home page shows recent roles; `/experience` shows everything).
 - `data/sections.ts`: main menu links, including the ones under More.
 - `data/projects.ts`: projects. Each entry gets a home page card and its own page; see [Add a project](#add-a-project).
 - `data/identities.ts`: the Identity section's tiles, each with a `name`, one short `line`, an `icon`, and a `tone` (color). Copy an entry to add one; the page and the smoke test pick it up automatically. Use the `sparkles` icon when no other fits.
@@ -48,6 +48,7 @@ Paste this into the `projects` array in `data/projects.ts` and edit it. The card
     badge: 'In progress',    // badge text, such as 'Sold' or 'In progress · Playable demo'
     icon: 'workflow',        // workflow | chart | founder | gamepad | company | share | vote | people
     summary: 'One short sentence for the card.',
+    skills: ['Skill'],       // what the project is evidence of
     // Optional:
     // description: 'Longer text for the project page. The summary is used without it.',
     // cover: '/path/under/public.png',
@@ -56,8 +57,9 @@ Paste this into the `projects` array in `data/projects.ts` and edit it. The card
   },
 ```
 
-- `in-progress` projects are listed under Active, the rest under Concepts & Past, in array order.
-- "Updated" shows the newer of the project's latest `content/updates.md` entry and the last commit to `repo`, checked at build time. It is hidden when there is neither.
+- Only `released` projects are public, in array order. Other statuses stay in the file but are not rendered.
+- The activity feed, updates, "Updated" dates, GitHub panel and revisions page are currently hidden, so `content/updates.md` and `content/revisions.md` are not shown.
+- The PokerMind Pro demo files remain under `public/games/` but are redirected away in `public/_redirects`.
 - An optional `caseStudy` adds architecture, context, approach, and takeaways to the page. Copy the shape from an existing entry.
 
-The GitHub panel reads the public profile calendar and ranks languages by primary language among up to 100 recently updated public, non-fork repositories. The data is fetched at build time into `/api/github.json` (refreshed by the daily scheduled deploy). If GitHub rate-limits or is unreachable, the affected part falls back to a profile link and an unavailable message, and project "Updated" dates come from `content/updates.md` alone. An optional build-time `GITHUB_TOKEN` raises the REST limit (CI passes the workflow token); keep it out of source control.
+The GitHub panel reads the public profile calendar and ranks languages by primary language among up to 100 recently updated public, non-fork repositories. The data is fetched at build time and rendered into the page (refreshed by the daily scheduled deploy). If GitHub rate-limits or is unreachable, the affected part falls back to a profile link and an unavailable message, and project "Updated" dates come from `content/updates.md` alone. An optional build-time `GITHUB_TOKEN` raises the REST limit (CI passes the workflow token); keep it out of source control.

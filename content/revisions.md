@@ -12,6 +12,11 @@ Raise Y for a new section or feature, and X for a new design. v1 is the site bef
 This text is public, so keep unregistered project names out of it.
 -->
 
+## v2.8 | 2026-12-30 | Work and skills up front
+what: The introduction states the role and work style and offers the resume. Recent experience and key numbers follow, and each project lists the skills it shows.
+how: Product plans were removed from the project text. The GitHub panel is now filled in when the site is built, so it no longer waits in the browser.
+why: The site is for people who are hiring. Projects are evidence of skills.
+
 ## v2.7 | 2026-12-29 | The map, tried and removed
 what: The connection map added in v2.4 is gone from the home page and the menu. The page goes from the introduction straight to the projects again.
 how: The map, its data and its layout code were deleted, not hidden. The project pages, recent activity and the Gamer section stay as they were.
@@ -35,7 +40,7 @@ why: A list shows projects one by one. The map shows how the ideas, the work and
 ## v2.3 | 2026-12-29 | Projects that show their progress
 what: Every project has its own page for dated updates, and the home page shows recent activity. Status has a color: released, in progress, paused or concept. Some projects use descriptive names for now.
 how: Updates are short dated entries in a text file. The "Updated" date is worked out from the newest entry or the latest public code change, not typed in separately.
-why: Dates are a trust signal: they show when a project last moved. Some project names stay private until their domains are secured.
+why: Dates are a trust signal: they show when a project last moved. Some projects are listed under descriptive names.
 
 ## v2.2 | 2026-12-29 | Gamer
 what: A Gamer section lists the games being played now and links to PokerMind Pro, the project that grew out of playing.

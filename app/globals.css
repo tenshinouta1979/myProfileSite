@@ -76,8 +76,8 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
 .project-cover img { border-radius: 24px; }
 .project-body { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px; }
 .project-body p:not(.updated) { color: var(--muted); }
-.project-body h4 a { text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 4px; }
-.project-body h4 a:hover { color: var(--accent); text-decoration-color: currentColor; }
+.project-body h3 a { text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 4px; }
+.project-body h3 a:hover { color: var(--accent); text-decoration-color: currentColor; }
 .project-body .button { margin-top: 8px; }
 .active-projects .project-card:first-child { grid-column: 1 / -1; flex-direction: row; }
 .active-projects .project-card:first-child .project-cover { flex: 0 0 40%; border-bottom: 0; border-right: 1px solid var(--border); }
@@ -105,6 +105,13 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
 .activity time { color: var(--muted); font-size: 14px; }
 .activity a { color: var(--status-text); font-weight: 600; }
 .activity a:hover { text-decoration: underline; }
+
+/* Home: numbers, then recent roles. */
+#recent-experience .signals { margin-top: 0; }
+.recent-roles { margin-bottom: 24px; }
+.recent-roles > li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; max-width: none; padding-block: 24px; border-top: 1px solid var(--border); }
+.section-intro { margin: -16px 0 32px; color: var(--muted); }
+.badges.skills { margin-top: 0; }
 
 .updated { font-size: 14px; line-height: 1.5; font-weight: 600; }
 .update-list { border-left: 2px solid var(--border); }
@@ -231,7 +238,7 @@ h3, h4 { font-size: 20px; line-height: 1.35; font-weight: 650; letter-spacing: -
   .active-projects .project-card:first-child .project-body { padding: 24px; }
   .activity li { grid-template-columns: auto minmax(0, 1fr); gap: 0 16px; }
   .activity li p { grid-column: 1 / -1; }
-  .timeline > li, .stack div { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .recent-roles > li, .timeline > li, .stack div { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .architecture .flow-horizontal { display: none; }
   .architecture .flow-vertical { display: block; }
 }

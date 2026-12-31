@@ -1,24 +1,17 @@
-import { ActivityFeed, Contact, Identity, NoteList, Overview, ProjectCard, Section, Speaking, StatusLegend } from '@/components/bento/cards';
-import { GithubPulse } from '@/components/bento/github-pulse';
+import { Contact, Identity, NoteList, Overview, ProjectCard, RecentExperience, Section, Speaking } from '@/components/bento/cards';
 import { projects } from '@/data/projects';
-
-const active = projects.filter(({ status }) => status === 'in-progress');
-const others = projects.filter(({ status }) => status !== 'in-progress');
 
 export default function Home() {
   return (
     <main id="main-content">
       <Overview />
+      <Section id="recent-experience" title="Recent experience">
+        <RecentExperience />
+      </Section>
       <Section id="projects" title="Projects">
-        <ActivityFeed />
-        <StatusLegend />
-        <h3 className="group-heading">Active</h3>
-        <div className="active-projects">
-          {active.map((project) => <ProjectCard key={project.slug} project={project} />)}
-        </div>
-        <h3 className="group-heading">Concepts &amp; Past</h3>
+        <p className="section-intro">Past projects: what I built, and the skills each one showed.</p>
         <div className="other-projects">
-          {others.map((project) => <ProjectCard key={project.slug} project={project} />)}
+          {projects.map((project) => <ProjectCard key={project.slug} project={project} />)}
         </div>
       </Section>
       <Section id="identity" title="Identity">
@@ -28,7 +21,6 @@ export default function Home() {
         <NoteList />
         <div className="notes-extra">
           <Speaking />
-          <GithubPulse />
         </div>
       </Section>
       <Section id="contact" title="Contact">

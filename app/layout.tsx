@@ -3,7 +3,6 @@ import Link from 'next/link';
 import '@fontsource-variable/inter';
 import { SiteNav } from '@/components/site-nav';
 import { profile } from '@/data/resume';
-import { getRevisions } from '@/lib/revisions';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -19,8 +18,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 };
 
-export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [{ version }] = await getRevisions();
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
       <body>
@@ -35,7 +33,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <footer className="site-footer">
           <div className="site-container footer-inner">
             <span>© {new Date().getFullYear()} {profile.name}</span>
-            <Link href="/revisions">{version} · Revisions</Link>
           </div>
         </footer>
       </body>

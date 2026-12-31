@@ -4,10 +4,8 @@ import { ArrowRight, ArrowUpRight, Brush, Building2, ChevronDown, Clapperboard, 
 import { games } from '@/data/games';
 import { identities } from '@/data/identities';
 import { availability, earlierRoles, experience, profile, speaking, stack } from '@/data/resume';
-import { projects, statusLabels, type Project } from '@/data/projects';
-import { getLastCommitDate } from '@/lib/github';
+import type { Project } from '@/data/projects';
 import { formatNoteDate, getNotes } from '@/lib/notes';
-import { firstSentence, getUpdates, latestDate, type Update } from '@/lib/updates';
 
 const projectIcons = {
   workflow: Workflow, chart: TrendingUp, founder: Trophy, gamepad: Gamepad2,
@@ -35,11 +33,12 @@ export function Overview() {
       <div className="site-container">
         <p className="hero-name">{profile.name}</p>
         <h1 id="overview-heading">{profile.headline}</h1>
-        <p className="lead">{profile.tagline}</p>
         <p className="profile-title">{profile.title}</p>
-        <p className="location"><MapPin size={16} aria-hidden="true" />{profile.location}</p>
+        <p className="lead">{profile.tagline}</p>
+        <p className="location"><MapPin size={16} aria-hidden="true" />{profile.location} · {profile.workStyle}</p>
         <div className="actions">
-          <a href="#projects" className="button button-primary">See projects</a>
+          <ResumeButton />
+          <a href="#projects" className="button">See projects</a>
           <Link href="/experience" className="button">Experience</Link>
         </div>
       </div>
@@ -47,68 +46,51 @@ export function Overview() {
   );
 }
 
+function ResumeButton() {
+  return <a href={profile.resume} download className="button button-primary"><Download size={18} aria-hidden="true" /> Resume PDF</a>;
+}
+
+function Signals() {
+  return (
+    <dl className="signals">
+      {profile.signals.map(({ metric, label }) => <div key={label}><dt>{label}</dt><dd>{metric}</dd></div>)}
+    </dl>
+  );
+}
+
+export function RecentExperience() {
+  return (
+    <>
+      <Signals />
+      <ol className="recent-roles" role="list">
+        {experience.map((role) => (
+          <li key={role.organization}>
+            <p className="timeline-dates">{role.dates}</p>
+            <div>
+              <h3>{role.title}</h3>
+              <p className="timeline-org">{role.organization}{role.location ? ` · ${role.location}` : ''}</p>
+              <p>{role.summary}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <Link href="/experience" className="inline-link">Full experience<ArrowRight size={16} aria-hidden="true" /></Link>
+    </>
+  );
+}
+
+export function SkillList({ skills }: { skills: string[] }) {
+  return <ul className="badges skills" aria-label="Skills">{skills.map((skill) => <li key={skill}>{skill}</li>)}</ul>;
+}
+
 export function StatusBadge({ project }: { project: Project }) {
   return <span className={`status-badge status-${project.status}`}>{project.badge}</span>;
-}
-
-export function StatusLegend() {
-  return (
-    <ul className="status-legend" role="list" aria-label="Project status colors">
-      {Object.entries(statusLabels).map(([status, label]) => <li key={status} className={`status-${status}`}>{label}</li>)}
-    </ul>
-  );
-}
-
-/** The newer of the latest update entry and, for projects with a public repository, its last commit. */
-export async function UpdatedDate({ project }: { project: Project }) {
-  const entry = (await getUpdates()).find(({ slug }) => slug === project.slug)?.date;
-  const updated = latestDate(entry, project.repo ? await getLastCommitDate(project.repo) : null);
-  if (!updated) return null;
-  return <p className="updated">Updated <time dateTime={updated}>{formatNoteDate(updated)}</time></p>;
-}
-
-export function UpdateList({ updates }: { updates: Update[] }) {
-  return (
-    <ol className="update-list">
-      {updates.map((update, index) => (
-        <li key={index}>
-          <p className="meta"><time dateTime={update.date}>{formatNoteDate(update.date)}</time></p>
-          <p className="update-body">{update.body}</p>
-          {update.image && <Image src={update.image} alt="" width={640} height={360} unoptimized />}
-          {update.link && <a className="inline-link" href={update.link}>View link<ArrowUpRight size={16} aria-hidden="true" /></a>}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-/** One line per update across all projects; the full entries are on the project pages. */
-export async function ActivityFeed() {
-  const recent = (await getUpdates()).slice(0, 5);
-  if (!recent.length) return null;
-  return (
-    <section className="activity" aria-labelledby="activity-heading">
-      <h3 id="activity-heading">Recent activity</h3>
-      <ol role="list">
-        {recent.map(({ date, slug, body }, index) => {
-          const project = projects.find((entry) => entry.slug === slug)!; // parseUpdates rejects unknown slugs
-          return (
-            <li key={index} className={`status-${project.status}`}>
-              <time dateTime={date}>{formatNoteDate(date)}</time>
-              <Link href={`/projects/${slug}`}>{project.title}</Link>
-              <p>{firstSentence(body)}</p>
-            </li>
-          );
-        })}
-      </ol>
-    </section>
-  );
 }
 
 export function DemoLink({ href }: { href: string }) {
   return (
     <a className="button button-primary" href={href} target="_blank" rel="noopener noreferrer">
-      Launch Demo <ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span>
+      Open demo <ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span>
     </a>
   );
 }
@@ -124,18 +106,17 @@ export function ProjectCard({ project }: { project: Project }) {
       </div>
       <div className="project-body">
         <StatusBadge project={project} />
-        <UpdatedDate project={project} />
-        <h4><Link href={`/projects/${project.slug}`}>{project.title}</Link></h4>
+        <h3><Link href={`/projects/${project.slug}`}>{project.title}</Link></h3>
         <p>{project.summary}</p>
+        <SkillList skills={project.skills} />
         {project.demoHref && <DemoLink href={project.demoHref} />}
       </div>
     </article>
   );
 }
 
-/** One tile per identity, then the Gamer's current games and the project that grew out of them. */
+/** One tile per identity, then the Gamer's games. */
 export function Identity() {
-  const project = projects.find(({ slug }) => slug === 'pokermind-pro');
   return (
     <>
       <ul className="identity-grid" role="list">
@@ -154,7 +135,7 @@ export function Identity() {
       </ul>
       <p className="identity-more">…and more</p>
       {/* Keeps old links to /#gamer working. */}
-      <h3 id="gamer" className="group-heading">Now playing</h3>
+      <h3 id="gamer" className="group-heading">Games</h3>
       <div className="game-grid">
         <ul className="game-list" role="list">
           {games.map(({ name, icon, tone }) => {
@@ -167,12 +148,6 @@ export function Identity() {
             );
           })}
         </ul>
-        {project?.cover && (
-          <Link href={`/projects/${project.slug}`} className="game-card game-origin">
-            <span className="game-art"><Image src={project.cover} alt="" width={72} height={72} unoptimized /></span>
-            <span className="game-name">{project.title} grew out of this <ArrowRight size={16} aria-hidden="true" /></span>
-          </Link>
-        )}
       </div>
     </>
   );
@@ -184,11 +159,9 @@ export function Experience() {
       <p className="lead">{profile.bio}</p>
       <p className="strengths">{profile.strengths.join(', ')}</p>
       <div className="actions">
-        <a href={profile.resume} download className="button button-primary"><Download size={18} aria-hidden="true" /> Resume PDF</a>
+        <ResumeButton />
       </div>
-      <dl className="signals">
-        {profile.signals.map(({ metric, label }) => <div key={label}><dt>{label}</dt><dd>{metric}</dd></div>)}
-      </dl>
+      <Signals />
       <ol className="timeline">
         {experience.map((role) => (
           <li key={role.organization}>

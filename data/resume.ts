@@ -5,6 +5,7 @@ export const profile = {
   headline: 'I picture a new world. Then I build.',
   tagline: 'Ideas come first. Ai gives them speed. Deep knowledge keeps them standing.',
   location: 'Toronto, ON, Canada',
+  workStyle: 'Remote across Canada · Open to relocation',
   email: 'ryan_lee@live.com',
   githubUsername: 'tenshinouta1979',
   linkedin: 'https://linkedin.com/in/tenshinouta',
@@ -20,8 +21,9 @@ export const profile = {
   training: ['AWS Cloud Practitioner Essentials (training)'],
   signals: [
     { metric: '20+', label: 'Years in technology' },
-    { metric: '06+', label: 'Systems federated' },
-    { metric: '01', label: 'Company sold' },
+    { metric: '6+', label: 'Government systems in one SSO design' },
+    { metric: '100%', label: 'SecOps audit compliance' },
+    { metric: '~$200K', label: 'Cloud migration blocker mitigated' },
   ],
 };
 
@@ -29,8 +31,8 @@ export const githubProfile = `https://github.com/${profile.githubUsername}`;
 
 export const availability = {
   title: 'Availability',
-  summary: 'Open to Technical Lead, DevOps, and cloud migration roles, and consulting.',
-  location: 'Toronto · Open to relocation',
+  summary: 'Open to Technical Lead, DevOps, and cloud migration roles.',
+  location: `Toronto · ${profile.workStyle}`,
   links: [
     { label: 'Email Ryan', href: `mailto:${profile.email}` },
     { label: 'Connect on LinkedIn', href: profile.linkedin },

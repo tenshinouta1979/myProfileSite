@@ -43,7 +43,7 @@ const html = `<!doctype html>
 <body>
   <h1>${escape(profile.name)}</h1>
   <p class="title">${escape(profile.title)}</p>
-  <p class="contact">${escape(profile.location)} · ${links.map(([label, href]) => `<a href="${escape(href)}">${escape(label)}</a>`).join(' · ')}</p>
+  <p class="contact">${escape(profile.location)} · ${escape(profile.workStyle)} · ${links.map(([label, href]) => `<a href="${escape(href)}">${escape(label)}</a>`).join(' · ')}</p>
   <h2>Profile</h2>
   <p>${escape(profile.resumeSummary)}</p>
   <h2>Experience</h2>
