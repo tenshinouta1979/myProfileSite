@@ -31,7 +31,7 @@ export const githubProfile = `https://github.com/${profile.githubUsername}`;
 
 export const availability = {
   title: 'Availability',
-  summary: 'Open to Technical Lead, DevOps, and cloud migration roles.',
+  summary: 'Open to Technical Lead, DevOps, cloud migration, and Solution, Integration, or Identity Architect roles.',
   location: `Toronto · ${profile.workStyle}`,
   links: [
     { label: 'Email Ryan', href: `mailto:${profile.email}` },
